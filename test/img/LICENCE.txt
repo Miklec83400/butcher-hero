@@ -12,3 +12,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
 Dragon : Noto Emoji (c) Google, licence Apache 2.0, via @iconify-json/noto (modifie : relief et halo).
 Icones : game-icons.net, CC BY 3.0.
+
+Images des iles (dossier isl) : carte du site retravaillee (nettete, relief).
