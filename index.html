@@ -3,228 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#b8431f">
+<meta name="theme-color" content="#9d1f2b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>Butcher Hero – Carte interactive des îles et des coffres</title>
+<title>Butcher Hero – Le guide du héros</title>
+<script>try{var t=localStorage.getItem("bh_theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")</script>
 <style>
-:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2118;--mut:#6f6254;--line:#e2d8c6;--acc:#b8431f;--ok:#2f8f4e;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#1a1511;--card:#251e18;--ink:#f2e9da;--mut:#b3a590;--line:#3a3027;--acc:#ff7a4d;--ok:#5fcf86}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--bg:#f3e6d0;--bg2:#e8d3b0;--card:#fffaf0;--soft:#f6ecd9;--ink:#2a1b12;--mut:#6d5a48;--line:#dcc6a2;--acc:#c62f35;--gold:#b97d00;--ok:#1f8a4c;--blue:#2368c4;--vio:#7a3fd0;--edge:#00000038;--sh:0 4px 14px #5a3a1a26;color-scheme:light}
+:root[data-theme=dark]{--bg:#12101c;--bg2:#1e1830;--card:#221d33;--soft:#2c2642;--ink:#f5eefc;--mut:#b9acd0;--line:#41385f;--acc:#e2464c;--gold:#e0a21c;--ok:#2fa863;--blue:#3f86e0;--vio:#9a62ee;--edge:#00000080;--sh:0 4px 16px #0007;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(circle at 20% 0,var(--bg2),var(--bg) 60%);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-wrap:break-word}
 button,select{font:inherit;color:inherit}
-button{cursor:pointer}
-.wrap{max-width:1500px;margin:0 auto;padding:8px 10px 14px}
-h1{font-size:18px;margin:2px 0 6px}
-h2{font-size:16px;margin:0 0 6px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.tabs button{border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:999px;font-weight:600}
-.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.view{display:none}.view.on{display:block}
-.ic{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-weight:700;font-size:13px;background:var(--bg);border:1px solid var(--line);margin:2px 3px 2px 0;white-space:nowrap}
-.ic i{font-style:normal;font-size:16px;line-height:1}
-.ic.w{color:#fff;border:0}
-.it{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--bg);border-left:6px solid var(--rc,#999);margin:4px 0}
-.it .e{font-size:22px;line-height:1}
-.it b{display:block;font-size:14px}
-.it small{color:var(--mut);font-size:12px}
-.st{color:var(--rc);letter-spacing:1px}
-.sec{font-weight:800;margin:10px 0 2px;font-size:14px}
-.tg{display:inline-block;padding:2px 9px;border-radius:8px;color:#fff;font-weight:700;font-size:13px;margin:2px 4px 2px 0}
-.vid{display:flex;align-items:center;gap:8px;margin-top:8px;padding:9px 10px;border-radius:10px;background:#c4302b;color:#fff!important;font-weight:700;text-decoration:none}
-a.vid:hover{filter:brightness(1.1)}
-@media(max-width:600px){body{font-size:14.5px}.wrap{padding:6px 6px 12px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+/* boutons en relief */
+.btn,.chip,.x{--b:var(--card);--d:var(--edge);cursor:pointer;border:1px solid var(--line);border-radius:12px;background:linear-gradient(#ffffff2e,#0000000d),var(--b);box-shadow:0 4px 0 var(--d),inset 0 1px 0 #ffffff55;font-weight:700;padding:8px 12px;margin-bottom:4px;transition:transform .08s,box-shadow .08s,filter .15s;-webkit-tap-highlight-color:transparent;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+.btn:hover,.chip:hover{filter:brightness(1.08)}
+.btn:active,.chip:active,.x:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}
+.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn:disabled{cursor:default;filter:none}
+.btn.red,.btn.on{--b:var(--acc);color:#fff;border-color:#0003}
+.btn.green{--b:var(--ok);color:#fff;border-color:#0003}
+.btn.gold{--b:var(--gold);color:#fff;border-color:#0003}
+.btn.blue{--b:var(--blue);color:#fff;border-color:#0003}
+.btn.sm{font-size:13px;padding:6px 10px}
+/* en-tête */
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(100deg,#5b0f1d,#a8232d 55%,#d9601f);color:#fff;border-bottom:4px solid #ffc83d;box-shadow:var(--sh);flex:none}
+.logo{width:46px;height:46px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:27px;background:linear-gradient(#ffd766,#e8940f);box-shadow:0 4px 0 #6b3500,inset 0 2px 0 #fff8}
+.title{flex:1}
+h1{margin:0;font:900 25px/1 Impact,"Arial Black",system-ui,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#ffe08a;text-shadow:0 2px 0 #7a1a10,0 4px 0 #3d0a08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title p{margin:5px 0 0;font-size:12.5px;font-weight:600;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{--b:#ffffff1f;color:#fff;border-color:#ffffff55;--d:#00000055;width:44px;height:42px;padding:0;font-size:20px;flex:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:9px 14px 5px;flex:none;order:0}
+nav .btn{font-size:15px;padding:9px 4px}
+nav .btn i{font-style:normal;font-size:19px}
+nav .btn[data-v=map].on{--b:var(--ok)}nav .btn[data-v=weap].on{--b:var(--blue)}nav .btn[data-v=daily].on{--b:var(--acc)}nav .btn[data-v=vip].on{--b:var(--gold)}
+main{flex:1;min-height:0;padding:4px 14px 10px;position:relative}
+.view{display:none;height:100%;min-height:0}
+.view.on{display:flex;flex-direction:column;gap:8px}
+/* carte */
+.mapgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);grid-template-rows:minmax(0,1fr);gap:12px}
+#vp{position:relative;overflow:hidden;border:3px solid var(--line);border-radius:18px;background:#10304f;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;box-shadow:var(--sh),inset 0 0 40px #0008}
+#vp:active{cursor:grabbing}
+#inner{position:absolute;left:0;top:0;width:1024px;height:1400px;transform-origin:0 0}
+#inner.anim{transition:transform .4s ease}
+#inner>img,.isl,.focus{position:absolute;left:0;top:0;width:1024px;height:1400px;display:block}
+#inner>img{pointer-events:none;-webkit-user-drag:none}
+.isl,.focus{pointer-events:none}
+.focus{z-index:2;display:none;overflow:visible}
+.zoomed .focus{display:block}
+.isl{z-index:1}
+.isl path{fill:transparent;stroke:transparent;stroke-width:5;stroke-linejoin:round;fill-rule:evenodd;pointer-events:visiblePainted;cursor:pointer;transition:fill .2s}
+.isl path:hover{fill:#ffffff26}
+.isl path.lock{fill:#060a1652}
+.zoomed .isl path{fill:transparent}
+.pin{position:absolute;width:30px;height:28px;padding:0;border-radius:8px;border:2px solid #fff;background:var(--c);color:#fff;transform:translate(-50%,-50%) scale(var(--inv,1));z-index:4;box-shadow:0 3px 0 #0008;display:block;cursor:pointer}
+.pin svg{position:absolute;left:2px;top:2px;width:22px;height:20px}
+.pin .n{position:absolute;right:-7px;top:-8px;min-width:17px;height:17px;border-radius:9px;background:#111;color:#fff;font:700 10px/15px system-ui;text-align:center;padding:0 3px;border:1px solid #fff}
+.pin.lk{opacity:.75}.pin.ok{background:var(--ok)}.pin.ok .n{background:#fff;color:var(--ok)}
+.pin.hid,.zoomed .pin.out,.zoomed .lab,.nolab .lab{display:none}
+.zoomed .pin{width:40px;height:36px}.zoomed .pin svg{left:3px;top:3px;width:30px;height:26px}.zoomed .pin .n{font-size:12px;min-width:20px;height:20px;line-height:18px;right:-9px;top:-10px}
+.pin.sel{outline:4px solid #ffe14a;z-index:5;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{outline-offset:5px}}
+.lab{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));z-index:3;background:linear-gradient(#2b2440ee,#100c1cee);color:#fff;border:1px solid #fff8;border-radius:9px;padding:3px 8px;font:800 12px/1.2 system-ui;white-space:nowrap;box-shadow:0 3px 0 #0009;cursor:pointer}
+.lab.boss{background:linear-gradient(#b98a10,#7a5600)}
+.far .lab .t{display:none}
+.tiny:not(.zoomed) .pin{display:none}
+.tiny .lab{min-width:28px;padding:5px 7px}
+.tools{position:absolute;z-index:8;display:flex;gap:7px;pointer-events:none}
+.tools>*{pointer-events:auto}
+.tl{left:8px;top:8px;right:8px;justify-content:space-between;align-items:flex-start}
+.br{right:8px;bottom:8px;flex-direction:column}
+.br .btn{width:42px;height:40px;padding:0;font-size:20px}
+.hud{background:#0b1020d9;color:#fff;border:1px solid #ffffff44;border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 10px}
+#back{display:none}.zoomed #back{display:inline-flex}.zoomed .hud,.zoomed #b-lab{display:none}
+/* panneau */
+.panel{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.phead{flex:none;padding:10px 12px;color:#fff;background:linear-gradient(#ffffff26,#00000059),var(--c,var(--acc));display:flex;align-items:center;gap:8px;text-shadow:0 1px 3px #000a}
+.phead>div{flex:1}
+.phead h2{margin:0;font-size:18px;line-height:1.15}
+.phead small{display:block;font-size:12px;font-weight:600;margin-top:2px}
+.phead .btn{--b:#00000055;color:#fff;border-color:#fff6;width:38px;height:36px;padding:0;flex:none}
+.ptop{flex:none;padding:9px 10px 0}
+.pbody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 10px 12px}
+.pfoot{flex:none;padding:8px 10px 6px;border-top:1px solid var(--line);display:flex;gap:8px}
+.pfoot .btn{flex:1}
+.pfoot .vid{flex:0 1 auto}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:4px}
+.seg .btn{font-size:13.5px;padding:7px 3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.chip{padding:6px 11px;font-size:13px;border-radius:10px;--b:var(--soft)}
+.chip.ok{--b:var(--ok);color:#fff}
+.chip.sel{outline:3px solid var(--gold);outline-offset:1px}
+.gate{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gate .btn{font-size:13px}
+.ilist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px}
+.ib{--b:var(--c);color:#fff;justify-content:flex-start;text-align:left;font-size:13px;padding:7px 8px;text-shadow:0 1px 2px #000b;border-color:#0004;background:linear-gradient(#0000001f,#00000066),var(--b)}
+.ib .num{flex:none;width:26px;height:26px;border-radius:8px;background:#0007;display:grid;place-items:center;font-size:13px}
+.ib .nm{flex:1;line-height:1.15}.ib .nm small{display:block;font-size:11px;font-weight:600;opacity:.9}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--sh)}
+.det{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px}
+.det p{margin:0 0 6px}
 .mut{color:var(--mut);font-size:13px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ic{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-weight:700;font-size:13px;background:var(--card);border:2px solid var(--line);margin:2px 3px 2px 0;max-width:100%}
+.ic i{font-style:normal;font-size:16px;line-height:1}
+.ic.w{color:#fff;border:0;text-shadow:0 1px 2px #0008}
+.it{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:11px;background:var(--soft);border-left:6px solid var(--rc,#999);margin:5px 0}
+.it .e{font-size:22px;line-height:1;flex:none}
+.it b{display:block;font-size:14px}.it small{color:var(--mut);font-size:12.5px;display:block}
+.st{color:var(--rc);letter-spacing:1px}
+.sec{font-weight:800;margin:10px 0 3px;font-size:14px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.res>div{background:var(--soft);border-radius:12px;padding:8px}
+.vid{--b:#d0302b;color:#fff!important;border-color:#0003}
+/* autres onglets */
+.sub{flex:none}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;align-content:start}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pg{display:none}.pg.on{display:grid}
+.card h2{margin:0 0 6px;font-size:16px}
+.card ul{margin:4px 0 0;padding-left:20px}.card li{margin:3px 0}
+.task{width:100%;justify-content:flex-start;text-align:left;font-weight:600;margin-bottom:7px}
+.task b{flex:none;font-size:18px}
+.task.green span{text-decoration:line-through}
+.bar{height:12px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:2px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#8be36a);transition:width .3s}
+.rows .it .e{width:42px;text-align:center;font-weight:900;font-size:15px}
+#w-seg{display:none}
+/* popup */
+#modal{position:fixed;inset:0;background:#05030bbb;display:none;align-items:center;justify-content:center;padding:12px;z-index:30}
+#mbox{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overflow-x:hidden}
+#mbox.wide{max-width:900px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.mh h2{margin:0;font-size:18px}
+.x{width:40px;height:36px;padding:0;flex:none}
+.bl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:2px 16px}
+.bl>div{display:flex;align-items:center;gap:6px}.bl span{flex:1;font-size:14px}.bl .btn{padding:5px 9px;font-size:13px;flex:none}
+@media(min-width:900px){nav{max-width:760px;width:100%;margin:0 auto}}
+@media(max-width:899px){
+ body{font-size:14.5px}
+ header{padding:7px 10px;gap:9px;border-bottom-width:3px}.logo{width:38px;height:38px;font-size:22px}h1{font-size:20px;letter-spacing:.5px}.title p{font-size:11.5px}.hbtn{width:38px;height:36px;font-size:17px}
+ nav{order:2;padding:7px 8px calc(4px + env(safe-area-inset-bottom));gap:6px;background:var(--card);border-top:2px solid var(--line)}
+ nav .btn{flex-direction:column;gap:1px;font-size:11.5px;padding:5px 2px}
+ main{padding:6px 7px}
+ .mapgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:6px}
+ .mapgrid.zoomed{grid-template-rows:minmax(0,34%) minmax(0,1fr)}
+ .panel,#vp{border-width:2px;border-radius:14px}
+ .phead{padding:6px 9px}.phead h2{font-size:16px}.phead .btn{width:34px;height:31px}
+ .ptop{padding:7px 8px 0}.pbody{padding:2px 8px 8px}.pfoot{padding:6px 8px 3px}
+ .gate .btn{padding:6px 4px;font-size:12.5px}.seg .btn{padding:5px 2px;font-size:12.5px}
+ .zoomed .br{display:none}
+ .phead small.hint{display:none}.pfoot .btn.sm{font-size:12px;padding:5px 4px}.ib{padding:5px 6px}.ib .num{width:23px;height:23px}
+ .zoomed .pin{width:30px;height:28px}.zoomed .pin svg{left:2px;top:2px;width:22px;height:20px}.zoomed .pin .n{font-size:10px;min-width:17px;height:17px;line-height:15px;right:-7px;top:-8px}
+ .br .btn{width:36px;height:34px}
+ .grid.g3{grid-template-columns:minmax(0,1fr)}
+ #w-seg{display:grid}.g3>.card{display:none}.g3>.card.on{display:block}
+}
+@media(max-width:380px){.res{grid-template-columns:1fr}.ib .num{display:none}}
+@media(max-height:520px) and (max-width:899px){.title p{display:none}.mapgrid,.mapgrid.zoomed{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr)}nav .btn{flex-direction:row}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>Butcher Hero – Carte du monde et des 57 coffres</h1>
-<div class="tabs" id="tabs">
-<button data-v="map" class="on">🗺️ Carte</button>
-<button data-v="weap">⚔️ Armes</button>
-<button data-v="daily">📅 Quotidien &amp; boss</button>
-<button data-v="vip">👑 VIP</button>
-<button id="info">ℹ️ À savoir</button>
-</div>
-
+<div class="app">
+<header>
+<div class="logo" aria-hidden="true">🔪</div>
+<div class="title"><h1>Butcher Hero</h1><p>Le guide du héros · îles, coffres et boss</p></div>
+<button class="btn hbtn" id="theme" aria-label="Changer de mode clair ou sombre"></button>
+<button class="btn hbtn" id="info" aria-label="À savoir">ℹ️</button>
+</header>
+<nav id="tabs">
+<button class="btn on" data-v="map"><i>🗺️</i>Carte</button>
+<button class="btn" data-v="weap"><i>⚔️</i>Armes</button>
+<button class="btn" data-v="daily"><i>📅</i>Quotidien</button>
+<button class="btn" data-v="vip"><i>👑</i>VIP</button>
+</nav>
+<main>
 <section id="v-map" class="view on">
-<style>
-#v-map{position:relative}
-.mapgrid{display:grid;grid-template-columns:1fr;gap:8px}
-@media(min-width:950px){.mapgrid{grid-template-columns:1fr 410px}}
-.bar2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
-.bar2 button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-weight:600}
-.bar2 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.prog{margin-left:auto;font-weight:700}
-#vp{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#10304f;height:calc(100dvh - 150px);min-height:380px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-#vp:active{cursor:grabbing}
-#inner{position:absolute;left:0;top:0;width:1024px;height:1400px;transform-origin:0 0}
-#inner.anim{transition:transform .35s ease}
-#inner img{display:block;width:1024px;height:1400px;pointer-events:none;-webkit-user-drag:none}
-.pin{position:absolute;width:30px;height:28px;padding:0;border-radius:7px;border:2px solid #fff;background:var(--c);color:#fff;transform:translate(-50%,-50%) scale(var(--inv,1));z-index:3;box-shadow:0 1px 4px #0007;display:block}
-.pin svg{position:absolute;left:2px;top:2px;width:22px;height:20px}
-.pin .n{position:absolute;right:-7px;top:-8px;min-width:17px;height:17px;border-radius:9px;background:#111;color:#fff;font:700 10px/17px system-ui;text-align:center;padding:0 3px;border:1px solid #fff}
-.pin.ok{background:var(--ok)}
-.pin.ok .n{background:#fff;color:var(--ok)}
-.pin.sel{outline:3px solid #ffe14a;z-index:5}
-.pin.hid{display:none}
-.lab{position:absolute;transform:translate(-50%,-175%) scale(var(--inv,1));z-index:2;background:#000b;color:#fff;border:0;border-radius:8px;padding:2px 7px;font:700 12px/1.2 system-ui;white-space:nowrap}
-.nolab .lab{display:none}
-.zoomb{position:absolute;right:8px;bottom:8px;z-index:6;display:flex;flex-direction:column;gap:6px}
-.zoomb button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:700}
-.panel{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c,var(--acc));border-radius:14px;padding:12px;overflow:auto}
-@media(min-width:950px){.panel{max-height:calc(100dvh - 150px)}}
-@media(max-width:949px){.panel{position:fixed;left:6px;right:6px;bottom:6px;max-height:56dvh;z-index:20;display:none;box-shadow:0 -6px 24px #0006}.panel.on{display:block}}
-.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.x{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:3px 10px;font-size:17px}
-.sub{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
-.sub button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;font-weight:600}
-.sub button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;font-weight:700;font-size:13px}
-.chip.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
-.chip.sel{outline:2px solid var(--acc)}
-.det{background:var(--bg);border-radius:12px;padding:10px;margin-top:6px}
-.det svg{width:100%;height:auto;max-height:100px}
-.det p{margin:4px 0}
-.sel2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
-select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.res>div{background:var(--bg);border-radius:10px;padding:8px}
-.big{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:700}
-.big.ok{background:var(--ok)}
-.wp{display:inline-block;margin:2px 3px 2px 0;padding:3px 8px;border-radius:8px;font-size:12.5px;font-weight:700;color:#fff}
-@media(max-width:480px){.res,.sel2{grid-template-columns:1fr}}
-.isl{position:absolute;left:0;top:0;width:1024px;height:1400px;z-index:1;pointer-events:none}
-.isl path{fill:transparent;stroke:transparent;stroke-width:5;stroke-linejoin:round;fill-rule:evenodd;pointer-events:visiblePainted;cursor:pointer;transition:fill .2s}
-.isl path:hover{fill:#ffffff22}
-.isl path.lock{fill:#060a1652}
-.isl path.sel{stroke:#ffe14a;filter:drop-shadow(0 0 6px #ffe14a)}
-.pin.lk{opacity:.75}
-@media(max-width:600px){.bar2{gap:4px}.bar2 button,.bar2 a.vid{font-size:12.5px;padding:5px 7px!important}h1{font-size:15px}.tabs{gap:4px}.tabs button{padding:5px 9px;font-size:13px}#vp{height:calc(100dvh - 165px)}}
-.lab{text-shadow:0 1px 2px #000;border:1px solid #fff6!important;box-shadow:0 3px 6px #0008;cursor:pointer}
-.lab.boss{background:#8a6400e6}
-.far .lab .t{display:none}
-.gate{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0}
-.gate button,.bl button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 6px;font-weight:700;font-size:13px}
-.gate button.on,.bl button.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.gate button.king.on{background:#a87900;border-color:#a87900}
-.opens{margin-top:6px;padding:8px;border:1px dashed var(--line);border-radius:10px}
-.opens .chip{margin-top:4px}
-.bl{display:grid;grid-template-columns:1fr auto auto;gap:5px;align-items:center;margin-top:8px}
-.bl button{padding:5px 8px}
-@media(min-width:800px){#mbox.wide{max-width:900px!important;width:100%}.wide .bl{grid-template-columns:1fr auto auto 1fr auto auto}}
-</style>
-<div class="bar2">
-<button id="b-gate">🚧 Mes barrières et boss</button>
-<button id="b-lab" class="on">🏝️ Noms des îles</button>
-<button id="b-hide">Cacher les ouverts</button>
-<button id="b-tow">🏰 Tour des Boss (3)</button>
-<a class="vid" style="margin:0;padding:6px 10px;border-radius:10px" href="https://www.youtube.com/watch?v=6lii4JHj3nI" target="_blank" rel="noopener">▶ Vidéo des 57 coffres</a>
-<button id="b-fit">⤢ Recentrer</button>
-<span class="prog" id="prog"></span>
+<div class="mapgrid" id="mg">
+<div id="vp"><div id="inner"><img src="world2.webp" alt="Carte du monde" width="1024" height="1400"></div>
+<div class="tools tl"><button class="btn red sm" id="back">⬅ Monde</button><div class="hud" id="prog"></div><button class="btn sm on" id="b-lab" aria-label="Afficher les noms">🏷️ Noms</button></div>
+<div class="tools br"><button class="btn" id="zi" aria-label="Zoom avant">+</button><button class="btn" id="zo" aria-label="Zoom arrière">−</button><button class="btn" id="b-fit" aria-label="Recentrer">⤢</button></div>
 </div>
-<div class="mapgrid">
-<div style="position:relative">
-<div id="vp"><div id="inner"><img src="world2.webp" alt="Carte du monde de Butcher Hero" width="1024" height="1400"></div>
-<div class="zoomb"><button id="zi" aria-label="Zoom avant">+</button><button id="zo" aria-label="Zoom arrière">−</button></div></div>
-</div>
-<div class="panel" id="panel"></div>
+<aside class="panel" id="panel"></aside>
 </div>
 </section>
 
 <section id="v-weap" class="view">
-<style>
-.w3{display:grid;grid-template-columns:1fr;gap:8px}
-@media(min-width:800px){.w3{grid-template-columns:1fr 1fr 1fr}}
-table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.r{font-size:11px;padding:1px 6px;border-radius:6px;color:#fff;font-weight:700;white-space:nowrap}
-</style>
-<div class="card" style="margin-bottom:8px"><b>La règle :</b> sur chaque île, la fiche (dans le jeu) indique le type de dégâts des ennemis et leur faiblesse. <b>Attaque</b> = le type que les ennemis craignent. <b>Défense</b> = celle du type de dégâts qu'ils infligent. Valable pour les îles ; les Titans suivent d'autres règles (onglet Quotidien).</div>
-<div class="w3" id="w3"></div>
+<div class="seg sub" id="w-seg"><button class="btn on" data-w="T">🪓 Tranchant</button><button class="btn" data-w="P">🗡️ Perforant</button><button class="btn" data-w="C">🔨 Contondant</button></div>
+<div class="scroll"><div class="card" style="margin-bottom:10px"><b>La règle :</b> <b>Attaque</b> = le type que les ennemis craignent. <b>Défense</b> = contre le type qu'ils infligent. Les Titans suivent d'autres règles.</div>
+<div class="grid g3" id="w3"></div></div>
 </section>
 
 <section id="v-daily" class="view">
-<style>
-.d2{display:grid;grid-template-columns:1fr;gap:8px}
-@media(min-width:850px){.d2{grid-template-columns:1fr 1fr}}
-ol,ul{margin:4px 0 0;padding-left:20px}
-li{margin:2px 0}
-</style>
-<div class="d2">
-<div class="card"><h2>Ta routine du jour</h2>
-<ol>
-<li>Récupère codes, Pass des âmes (3 tickets + 1 âme Légendaire) et récompenses gratuites.</li>
-<li>Vide chaque île jusqu'au dernier ennemi qui réapparaît : médaille d'île (+10 % dégâts et défense sur l'île par niveau, jusqu'à +50 %).</li>
-<li>Dépense tous les tickets de la Tour des Boss (rechargés chaque jour). Un raid rejoue un étage déjà battu, sans âme.</li>
-<li>Ouvre le panneau d'événement : boss, ligue, perk, minuteur.</li>
-<li>Dépense tes âmes dans l'Arbre des Âmes (nœuds de farm d'abord).</li>
-</ol>
-<p class="mut">Aucun horaire d'événement quotidien ou hebdomadaire n'est publié par les sites : regarde le minuteur dans le jeu.</p></div>
-<div class="card"><h2>Événement Chasse aux boss / Cristal</h2>
-<ul>
-<li>Difficultés Facile, Moyen, Difficile. Ligues Bronze, Argent, Or, Platine, Diamant : 15 boss vaincus pour monter.</li>
-<li>Un perk aléatoire à chaque début (ex. Peau de fer (Iron Skin) : +200 % d'armure mais −75 % de soins reçus). Adapte ton équipement au perk.</li>
-<li>Équipe la <b>Crystal Jar</b> pendant les golems de cristal ; Gem Ring pour les gemmes ; Star Compass si la zone donne beaucoup de stats.</li>
-<li>Les 4 boss d'événement sont détaillés dans la carte « Boss d'événement » ci-dessous.</li>
-<li>Armes Mythiques d'événement : Titan's Fury (tranchant), Phantom Fang (perforant), Crimson Thunder (contondant).</li>
-</ul></div>
-<div class="card" style="grid-column:1/-1"><h2>👹 Boss d'événement (Chasse aux boss)</h2><p class="mut" style="margin:0 0 4px"><b>Ce qu'ils craignent :</b> aucun site ne publie de faiblesse ni de type de dégâts pour ces 4 boss. Ils n'ont pas de faiblesse connue : joue ton meilleur type d'attaque et une défense équilibrée, puis suis la tactique de chacun.</p><div id="evl"></div></div>
-<div class="card" style="grid-column:1/-1"><h2>🏰 Tour des Boss : les 6 Titans</h2>
-<div id="titl"></div><p class="mut" style="margin:0 0 4px">Aucune faiblesse : tous les types d'arme valent pareil. Monte la défense du type qu'il inflige, et choisis des objets dont la capacité colle au Titan. Chaque 10e étage est « renforcé » (âme Divine). Un « boss affaibli du jour » change chaque jour.</p>
-<table>
-<tr><th>Titan</th><th>Ce qu'il fait</th><th>Quoi jouer</th></tr>
-<tr><td>Roi Slime<br><small class="mut">Slime King</small></td><td>Se divise en 2 à sa mort (2 fois max)</td><td>Dagues perforantes, marques, vol de vie</td></tr>
-<tr><td>Crabe de lave primitif<br><small class="mut">Primal Lava Crab</small></td><td>Gagne une charge par coup, explose à 10</td><td>Foudre / Choc pour retirer les charges ; régénération</td></tr>
-<tr><td>Vikings</td><td>Chaque mort booste les alliés ; le dernier revient en fantôme</td><td>Armes de Rage ; vie max</td></tr>
-<tr><td>Berserker démoniaque<br><small class="mut">Demonic Berserker</small></td><td>Gagne de la Rage chaque seconde</td><td>Kits de Rage, contrôle de sa Rage</td></tr>
-<tr><td>Roi vampire<br><small class="mut">Vampire King</small></td><td>Invoque 4 acolytes toutes les 8 s qui le soignent</td><td>Foudre sur tous les acolytes ; tue les ajouts avant leur sacrifice</td></tr>
-<tr><td>La Liche<br><small class="mut">The Lich</small></td><td>N'attaque pas, invoque un squelette toutes les 1,4 s</td><td>Anti-squelettes, marques, critiques</td></tr>
-</table></div>
+<div class="seg sub"><button class="btn on" data-p="d1">✅ Routine</button><button class="btn" data-p="d2">💎 Événement</button><button class="btn" data-p="d3">👹 Boss</button><button class="btn" data-p="d4">🏰 Titans</button></div>
+<div class="scroll">
+<div class="grid pg on" id="d1"><div class="card" style="max-width:760px;width:100%;justify-self:center"><h2>Ta routine du jour <span id="tn" class="mut"></span></h2><div class="bar"><i id="tbar"></i></div><div id="tasks"></div><p class="mut" style="margin:2px 0 0">La liste se remet à zéro chaque jour.</p></div></div>
+<div class="grid pg" id="d2"><div class="card"><h2>Chasse aux boss / Cristal</h2><ul><li>Difficultés : Facile, Moyen, Difficile.</li><li>Ligues Bronze à Diamant : 15 boss vaincus pour monter.</li><li>Un bonus-malus aléatoire à chaque début (ex. Peau de fer : +200 % d'armure, −75 % de soins). Adapte ton équipement.</li><li>Aucun horaire publié : regarde le minuteur dans le jeu.</li></ul></div>
+<div class="card"><h2>Quoi équiper</h2><ul><li><b>Crystal Jar</b> contre les golems de cristal.</li><li><b>Gem Ring</b> pour les gemmes.</li><li><b>Star Compass</b> si la zone donne beaucoup de stats.</li><li>Armes Mythiques d'événement : Titan's Fury (tranchant), Phantom Fang (perforant), Crimson Thunder (contondant).</li></ul></div></div>
+<div class="pg" id="d3" style="grid-template-columns:minmax(0,1fr)"><p class="mut" style="margin:0">Aucune faiblesse connue pour ces 4 boss : joue ton meilleur type d'attaque et une défense équilibrée.</p><div class="grid" id="evl"></div></div>
+<div class="pg" id="d4" style="grid-template-columns:minmax(0,1fr)"><p class="mut" style="margin:0">Aucune faiblesse : monte la défense du type que le Titan inflige. Chaque 10e étage est renforcé (âme Divine).</p><div class="grid" id="titl"></div></div>
 </div>
 </section>
 
 <section id="v-vip" class="view">
-<div class="d2">
-<div class="card"><h2>Pass VIP : ce que chaque niveau bloque</h2>
-<table>
-<tr><th>VIP</th><th>Débloque</th></tr>
-<tr><td>1</td><td>Coffre quotidien</td></tr>
-<tr><td>2</td><td><b>Nouvelle zone sur l'île 3</b> (Toundra de cristal) ; coffre quotidien +25 %</td></tr>
-<tr><td>3</td><td>Auto-farm, cashback quotidien 10 %</td></tr>
-<tr><td>4</td><td><b>5e emplacement d'arme</b></td></tr>
-<tr><td>5</td><td>Cashback quotidien 15 % ; Multicast x3</td></tr>
-<tr><td>6</td><td><b>Nouvelle zone sur l'île 6</b> (Pays des bonbons)</td></tr>
-</table>
-<p class="mut">Les îles 3 et 6 comptent chacune 5 groupes d'ennemis réservés au VIP. Aucun site ne les place sur la carte.</p></div>
-<div class="card"><h2>Emplacements d'armes et quêtes de mine</h2>
-<ul>
-<li>Emplacement 2 : porte précoce ou boss au marteau de l'île 1.</li>
-<li>Emplacement 3 : chaîne « Trésor du tunnel » (vers l'île 3).</li>
-<li>Emplacement 4 : chaîne « Chasse à la pioche ».</li>
-<li>Forgeron : histoire de la mine et récupération du marteau.</li>
-</ul>
-<p style="margin:8px 0 2px"><b>7 chaînes, dans l'ordre :</b> 1 Prologue (potion anti-pierre) · 2 Trésor du tunnel (dynamite d'un ennemi champignon) · 3 Expédition dans la grotte (jetons d'équipement) · 4 Lampe des profondeurs (boss nain) · 5 Chasse à la pioche (chef orc) · 6 Cristal dans le chariot (le plus grand golem de cristal) · 7 Le gardien du masque (le plus gros chien de métal). Livre au hub de quêtes quand « Ready to deliver » s'affiche.</p></div>
-<div class="card" style="grid-column:1/-1"><h2>Le Dragon légendaire</h2>
-<ul>
-<li>Le premier, celui qui compte pour l'amulette et l'Arbre des Âmes, est sur <b>l'île 1 (Les Prairies)</b>, près du portail des Titans et de la mare de soin verte.</li>
-<li>Selon les joueurs, d'autres dragons : îles 6, 7, 8, 10, 11, 12 et deux sur chacune des îles 15, 16, 17 (respawn ~4 h puis ~6 h, non officiel).</li>
-<li>Conseil joueurs : gros marteaux à coup unique, régénération en place, tue d'abord les sbires, garde les arbres pour le vol de vie, boucle « frappe puis recule vers la mare verte ».</li>
-</ul></div>
+<div class="seg sub"><button class="btn on" data-p="p1">👑 Niveaux</button><button class="btn" data-p="p2">⛏️ Mines</button><button class="btn" data-p="p3">🐉 Dragon</button></div>
+<div class="scroll">
+<div class="grid pg on rows" id="p1">
+<div class="it" style="--rc:#b97d00"><span class="e">V1</span><div><b>Coffre quotidien</b></div></div>
+<div class="it" style="--rc:#b97d00"><span class="e">V2</span><div><b>Nouvelle zone, île 3 (Toundra de cristal)</b><small>Coffre quotidien +25 %</small></div></div>
+<div class="it" style="--rc:#b97d00"><span class="e">V3</span><div><b>Farm automatique</b><small>Remboursement quotidien 10 %</small></div></div>
+<div class="it" style="--rc:#b97d00"><span class="e">V4</span><div><b>5e emplacement d'arme</b></div></div>
+<div class="it" style="--rc:#b97d00"><span class="e">V5</span><div><b>Multicast x3</b><small>Remboursement quotidien 15 %</small></div></div>
+<div class="it" style="--rc:#b97d00"><span class="e">V6</span><div><b>Nouvelle zone, île 6 (Pays des bonbons)</b></div></div>
+</div>
+<div class="grid pg" id="p2"><div class="card"><h2>Emplacements d'armes</h2><ul><li><b>2 :</b> porte du début ou boss au marteau de l'île 1.</li><li><b>3 :</b> quêtes « Trésor du tunnel » (vers l'île 3).</li><li><b>4 :</b> quêtes « Chasse à la pioche ».</li><li>Forgeron : histoire de la mine et marteau à récupérer.</li></ul></div>
+<div class="card"><h2>Les 7 quêtes de mine, dans l'ordre</h2><ul><li>1. Prologue : potion anti-pierre</li><li>2. Trésor du tunnel : dynamite d'un ennemi champignon</li><li>3. Expédition dans la grotte : jetons d'équipement</li><li>4. Lampe des profondeurs : boss nain</li><li>5. Chasse à la pioche : chef orc</li><li>6. Cristal dans le chariot : le plus grand golem de cristal</li><li>7. Le gardien du masque : le plus gros chien de métal</li></ul></div></div>
+<div class="grid pg" id="p3"><div class="card"><h2>Où le trouver</h2><ul><li>Le premier (amulette et Arbre des âmes) : <b>île 1</b>, près du portail des Titans et de la mare verte.</li><li>Selon les joueurs : îles 6, 7, 8, 10, 11, 12, et deux sur les îles 15, 16, 17.</li><li>Réapparition vers 4 h puis 6 h (non officiel).</li></ul></div>
+<div class="card"><h2>Conseils de joueurs</h2><ul><li>Gros marteau à coup unique.</li><li>Tue d'abord les petits ennemis.</li><li>Garde les arbres pour le vol de vie.</li><li>Frappe puis recule vers la mare verte.</li></ul></div></div>
 </div>
 </section>
-
-<p class="mut" style="margin:10px 2px 0">Carte et positions des coffres : butcherhero.net. Butin des îles : butcherheroatlas.com. Autres infos : butcher-hero.com et butcher-hero.wiki. Textes traduits en français.</p>
+</main>
 </div>
-
-<div id="modal" style="position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:12px;z-index:30"><div class="card" id="mbox" style="max-width:560px;max-height:90dvh;overflow:auto"></div></div>
-
+<div id="modal"><div class="card" id="mbox" role="dialog" aria-modal="true"></div></div>
 <script>
 var IS=[
 {n:1,nm:"Les Prairies",en:"Meadowlands",c:"#4c9a2a",tg:"Dragon ici : près du portail des Titans et de la mare verte.",note:"Île tutoriel. Mare de soin verte et portail des Titans. Le boss au marteau ouvre la suite (emplacement d'arme 2).",w:[["Steel Splitter",0,"T"],["Savage Fang",0,"P"],["Bat Cleaver",1,"T"]],o:"",e:"PV 41 à 4 306 · dégâts 4 à 170",b:"Boss élite : 4 306 PV, 170 dégâts"},
@@ -390,168 +393,160 @@ function isl(n){return IS.filter(function(s){return s.n===n})[0]}
 function chestsOf(n){return P.filter(function(c){return c.i===n})}
 function opened(n){return chestsOf(n).filter(function(c){return S.open[c.id]}).length}
 
-/* ---------- carte : zoom et déplacement ---------- */
-var W=1024,H=1400,view={x:0,y:0,z:1},minZ=.3,maxZ=4;
-var vp=$("#vp"),inner=$("#inner");
-function apply(){vp.classList.toggle("far",view.z<.52);inner.style.transform="translate("+view.x+"px,"+view.y+"px) scale("+view.z+")";inner.style.setProperty("--inv",String(1/view.z))}
-function clampV(){var r=vp.getBoundingClientRect(),m=60;
- view.x=Math.min(r.width-m,Math.max(m-W*view.z,view.x));
- view.y=Math.min(r.height-m,Math.max(m-H*view.z,view.y))}
+
+
+/* ---------- carte ---------- */
+var W=1024,H=1400,view={x:0,y:0,z:1},minZ=.3,maxZ=4,cur=null,moved=0;
+var vp=$("#vp"),inner=$("#inner"),mg=$("#mg");
+function apply(){inner.style.transform="translate("+view.x+"px,"+view.y+"px) scale("+view.z+")";inner.style.setProperty("--inv",String(1/view.z));vp.classList.toggle("far",view.z<.56);vp.classList.toggle("tiny",view.z<.42)}
+function go(anim){var r=vp.getBoundingClientRect(),m=60;
+ view.x=Math.min(r.width-m,Math.max(m-W*view.z,view.x));view.y=Math.min(r.height-m,Math.max(m-H*view.z,view.y));
+ if(anim){inner.classList.add("anim");setTimeout(function(){inner.classList.remove("anim")},420)}apply()}
+function frame(b,pad,top,anim){var r=vp.getBoundingClientRect();if(r.width<10||r.height<10)return;
+ var h=r.height-top;view.z=Math.min((r.width-2*pad)/(b[2]-b[0]),(h-2*pad)/(b[3]-b[1]),maxZ);
+ view.x=r.width/2-(b[0]+b[2])/2*view.z;view.y=top+h/2-(b[1]+b[3])/2*view.z;
+ if(anim){inner.classList.add("anim");setTimeout(function(){inner.classList.remove("anim")},420)}apply()}
+function zoomed(){return !!cur&&cur.n!==18}
+function bbox(n){var p=document.querySelector('.isl path[data-i="'+n+'"]').getBBox();
+ var b=[p.x,p.y,p.x+p.width,p.y+p.height];
+ chestsOf(n).forEach(function(c){if(c.x==null)return;var x=c.x*10.24,y=c.y*14;b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]});
+ return b}
 function fit(anim){var r=vp.getBoundingClientRect();if(r.width<10)return;
- minZ=Math.min(r.width/W,r.height/H);view.z=minZ;view.x=(r.width-W*minZ)/2;view.y=(r.height-H*minZ)/2;go(anim)}
-function go(anim){clampV();if(anim){inner.classList.add("anim");setTimeout(function(){inner.classList.remove("anim")},380)}apply()}
-function zoomAt(f,cx,cy,anim){var nz=Math.min(maxZ,Math.max(minZ,view.z*f)),k=nz/view.z;
- view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.z=nz;go(anim)}
-function focusOn(xp,yp){var r=vp.getBoundingClientRect(),z=Math.max(view.z,minZ*2.6);if(z>maxZ)z=maxZ;
- view.z=z;var narrow=window.innerWidth<950;
- view.x=r.width/2-xp/100*W*z;view.y=(narrow?r.height*.28:r.height/2)-yp/100*H*z;go(true)}
-var ptr={},moved=0,pinch=null;
-vp.addEventListener("pointerdown",function(e){ptr[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;pinch=null});
-window.addEventListener("pointermove",function(e){var p=ptr[e.pointerId];if(!p)return;
- var ids=Object.keys(ptr);
- if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]];
-  if(e.pointerId==ids[0]){a={x:e.clientX,y:e.clientY}}else{b={x:e.clientX,y:e.clientY}}
+ minZ=Math.min(r.width/W,r.height/H)*.9;
+ if(zoomed()){var s=r.height<330;frame(bbox(cur.n),s?18:34,s?30:48,anim)}
+ else frame([60,30,1024,1390],4,r.width<700?44:0,anim)}
+function zoomAt(f,cx,cy,anim){var nz=Math.min(maxZ,Math.max(minZ,view.z*f)),k=nz/view.z;view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.z=nz;go(anim)}
+var ptr={},pinch=null;
+vp.addEventListener("pointerdown",function(e){if(e.target.closest(".tools"))return;ptr[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;pinch=null});
+window.addEventListener("pointermove",function(e){var p=ptr[e.pointerId];if(!p)return;var ids=Object.keys(ptr);
+ if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]];if(e.pointerId==ids[0])a={x:e.clientX,y:e.clientY};else b={x:e.clientX,y:e.clientY};
   var d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=vp.getBoundingClientRect();
-  if(pinch){zoomAt(d/pinch.d,mx-r.left,my-r.top);view.x+=mx-pinch.mx;view.y+=my-pinch.my;go()}
-  pinch={d:d,mx:mx,my:my};moved=99}
+  if(pinch){zoomAt(d/pinch.d,mx-r.left,my-r.top);view.x+=mx-pinch.mx;view.y+=my-pinch.my;go()}pinch={d:d,mx:mx,my:my};moved=99}
  else{var dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){view.x+=dx;view.y+=dy;go()}}
  p.x=e.clientX;p.y=e.clientY});
 function up(e){delete ptr[e.pointerId];pinch=null}
 window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
 vp.addEventListener("wheel",function(e){e.preventDefault();var r=vp.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-$("#zi").onclick=function(e){e.stopPropagation();var r=vp.getBoundingClientRect();zoomAt(1.5,r.width/2,r.height/2,true)};
-$("#zo").onclick=function(e){e.stopPropagation();var r=vp.getBoundingClientRect();zoomAt(1/1.5,r.width/2,r.height/2,true)};
-$("#zi").addEventListener("pointerdown",function(e){e.stopPropagation()});
-$("#zo").addEventListener("pointerdown",function(e){e.stopPropagation()});
-
-/* ---------- repères sur la carte ---------- */
-function buildPins(){
- var h="";
- h+='<svg class="isl" viewBox="0 0 1024 1400">'+Object.keys(GEO.paths).map(function(n){return '<path data-i="'+n+'" d="'+GEO.paths[n]+'"><title>Île '+n+" – "+isl(+n).nm+"</title></path>"}).join("")+"</svg>";
- IS.forEach(function(s){
-  if(s.n===18)return;var q=GEO.cent[s.n];
-  h+='<button class="lab" data-i="'+s.n+'" style="left:'+q[0]+'%;top:'+q[1]+'%"></button>';
- });
- P.forEach(function(c){if(c.x==null)return;
-  h+='<button class="pin" data-c="'+c.id+'" data-i="'+c.i+'" style="--c:'+isl(c.i).c+';left:'+c.x+'%;top:'+c.y+'%" aria-label="Coffre '+c.id+'"><svg viewBox="0 0 24 22"><path d="M2 9a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6z" fill="#fff"/><rect x="2" y="10" width="20" height="10" rx="2" fill="#fff" opacity=".85"/><rect x="10" y="8" width="4" height="6" rx="1" fill="#e0a21c"/></svg><span class="n">'+c.id+"</span></button>"});
- inner.insertAdjacentHTML("beforeend",h);refreshPins()}
-var hideOpen=false;
-function refreshPins(){
- document.querySelectorAll(".pin").forEach(function(p){var id=+p.dataset.c,o=!!S.open[id];
-  p.classList.toggle("lk",!isOpen(+p.dataset.i));p.classList.toggle("ok",o);p.classList.toggle("hid",hideOpen&&o);p.classList.toggle("sel",cur&&cur.c===id);p.querySelector(".n").textContent=o?"✓":id});
- var n=Object.keys(S.open).filter(function(k){return S.open[k]}).length;
- var no=0,nb=0;for(var i=1;i<=17;i++){if(isOpen(i))no++;if(S.boss[i])nb++}
- document.querySelectorAll(".isl path").forEach(function(e){var i=+e.dataset.i;e.classList.toggle("lock",!isOpen(i));e.classList.toggle("sel",!!cur&&cur.n===i)});
- document.querySelectorAll(".lab").forEach(function(e){var i=+e.dataset.i;e.classList.toggle("boss",!!S.boss[i]);e.innerHTML=(S.boss[i]?"👑 ":isOpen(i)?"":"🔒 ")+i+'<span class="t"> · '+isl(i).nm+"</span>"});
- $("#prog").textContent="🔓 "+no+"/17 îles · 👑 "+nb+" boss · 🎁 "+n+"/57"}
-vp.addEventListener("click",function(e){if(moved>6)return;
- var t=e.target.closest(".pin,.lab,.isl path");if(!t)return;
- if(t.classList.contains("pin")){var c=+t.dataset.c;show(+t.dataset.i,"c",c);var q=P.filter(function(x){return x.id===c})[0];focusOn(q.x,q.y)}
- else{show(+t.dataset.i,"c",null)}});
+function mid(f){var r=vp.getBoundingClientRect();zoomAt(f,r.width/2,r.height/2,true)}
+$("#zi").onclick=function(){mid(1.5)};$("#zo").onclick=function(){mid(1/1.5)};$("#b-fit").onclick=function(){fit(true)};
+$("#back").onclick=function(){select(null)};
 $("#b-lab").onclick=function(){this.classList.toggle("on");vp.classList.toggle("nolab",!this.classList.contains("on"))};
-$("#b-hide").onclick=function(){hideOpen=!hideOpen;this.classList.toggle("on",hideOpen);refreshPins()};
-$("#b-fit").onclick=function(){fit(true)};
-$("#b-tow").onclick=function(){show(18,"c",null)};
+
+function buildMap(){
+ var h='<svg class="isl" viewBox="0 0 1024 1400">'+Object.keys(GEO.paths).map(function(n){return '<path data-i="'+n+'" d="'+GEO.paths[n]+'"><title>Île '+n+" – "+isl(+n).nm+"</title></path>"}).join("")+"</svg>";
+ h+='<svg class="focus" viewBox="0 0 1024 1400"><defs><mask id="fm" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7000" height="7400"><rect x="-3000" y="-3000" width="7000" height="7400" fill="#fff"/><path id="fh" fill="#000" stroke="#000" stroke-width="18" stroke-linejoin="round"/></mask></defs><rect x="-3000" y="-3000" width="7000" height="7400" fill="#0a1424" fill-opacity=".92" mask="url(#fm)"/><path id="fo" fill="none" stroke="#ffe14a" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+ IS.forEach(function(s){if(s.n===18)return;var q=GEO.cent[s.n];h+='<button class="lab" data-i="'+s.n+'" style="left:'+q[0]+'%;top:'+q[1]+'%"></button>'});
+ P.forEach(function(c){if(c.x==null)return;h+='<button class="pin" data-c="'+c.id+'" data-i="'+c.i+'" style="--c:'+isl(c.i).c+';left:'+c.x+'%;top:'+c.y+'%" aria-label="Coffre '+c.id+'"><svg viewBox="0 0 24 22"><path d="M2 9a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6z" fill="#fff"/><rect x="2" y="10" width="20" height="10" rx="2" fill="#fff" opacity=".85"/><rect x="10" y="8" width="4" height="6" rx="1" fill="#e0a21c"/></svg><span class="n">'+c.id+"</span></button>"});
+ inner.insertAdjacentHTML("beforeend",h)}
+function counts(){var o=0,b=0;for(var i=1;i<=17;i++){if(isOpen(i))o++;if(S.boss[i])b++}return{o:o,b:b,c:P.filter(function(c){return S.open[c.id]}).length}}
+function refresh(){
+ var z=zoomed();vp.classList.toggle("zoomed",z);mg.classList.toggle("zoomed",!!cur);
+ if(z){$("#fh").setAttribute("d",GEO.paths[cur.n]);$("#fo").setAttribute("d",GEO.paths[cur.n])}
+ document.querySelectorAll(".pin").forEach(function(p){var id=+p.dataset.c,i=+p.dataset.i,o=!!S.open[id];
+  p.classList.toggle("lk",!z&&!isOpen(i));p.classList.toggle("ok",o);p.classList.toggle("out",z&&i!==cur.n);p.classList.toggle("sel",!!cur&&cur.c===id);p.querySelector(".n").textContent=o?"✓":id});
+ document.querySelectorAll(".isl path").forEach(function(e){e.classList.toggle("lock",!isOpen(+e.dataset.i))});
+ document.querySelectorAll(".lab").forEach(function(e){var i=+e.dataset.i;e.classList.toggle("boss",!!S.boss[i]);e.innerHTML=(S.boss[i]?"👑 ":isOpen(i)?"":"🔒 ")+i+'<span class="t"> · '+isl(i).nm+"</span>"});
+ var k=counts();$("#prog").innerHTML="<span>🔓 "+k.o+"/17</span><span>👑 "+k.b+"</span><span>🎁 "+k.c+"/57</span>"}
 
 /* ---------- panneau ---------- */
-var cur=null;
-function show(n,tab,c){
- var l=chestsOf(n);
- if(tab==="c"&&!c&&l.length){c=(l.filter(function(x){return !S.open[x.id]})[0]||l[0]).id}
- cur={n:n,tab:tab,c:c};draw()}
+function select(n,c){
+ if(!n){cur=null}else{var l=chestsOf(n);if(!c&&l.length)c=(l.filter(function(x){return !S.open[x.id]})[0]||l[0]).id;cur={n:n,c:c,tab:"c"}}
+ draw();requestAnimationFrame(function(){fit(true)})}
+function worldPanel(){
+ var h='<div class="phead" style="--c:var(--vio)"><div><h2>Choisis une île</h2><small class="hint">Touche la carte ou un bouton</small></div></div>';
+ h+='<div class="pbody" style="padding-top:10px"><div class="ilist">'+IS.map(function(s){var t=s.n===18,l=chestsOf(s.n);
+  return '<button class="btn ib" data-go="'+s.n+'" style="--c:'+s.c+'"><span class="num">'+(t?"🏰":s.n)+'</span><span class="nm">'+s.nm+"<small>"+(t?"":S.boss[s.n]?"👑 ":isOpen(s.n)?"🔓 ":"🔒 ")+"🎁 "+opened(s.n)+"/"+l.length+"</small></span></button>"}).join("")+"</div></div>";
+ h+='<div class="pfoot"><button class="btn gold sm" id="b-gate">🚧 Barrières et boss</button><button class="btn sm" id="b-hide">'+(hideOpen?"👁️ Montrer ouverts":"🙈 Cacher ouverts")+'</button><a class="btn sm vid" href="https://www.youtube.com/watch?v='+VID+'" target="_blank" rel="noopener">▶ Vidéo</a></div>';
+ return h}
+var hideOpen=false;
 function draw(){
- var p=$("#panel");
- if(!cur){p.classList.remove("on");p.innerHTML='<p class="mut" style="margin:0"><b>Touche un coffre ou le nom d\'une île</b> sur la carte. Tu verras le chemin d\'accès, le butin de l\'île et quoi équiper. Pince ou molette pour zoomer, glisse pour déplacer.</p>';refreshPins();return}
- var s=isl(cur.n);p.classList.add("on");p.style.setProperty("--c",s.c);
- var h='<div class="ph"><div><h2 style="font-size:18px;margin:0">'+(s.n===18?"Tour des Boss":"Île "+s.n+" – "+s.nm)+'</h2><div class="mut">'+(s.en?"Dans le jeu : "+s.en+" · ":"")+opened(s.n)+"/"+chestsOf(s.n).length+" coffres ouverts</div></div>"+'<button class="x" id="cl" aria-label="Fermer">✕</button></div>';
- if(s.n!==18){
-  var op=isOpen(s.n),bo=!!S.boss[s.n];
-  h+='<div class="gate"><button data-acc="'+s.n+'" class="'+(op?"on":"")+'"'+(s.n===1?" disabled":"")+">"+(op?"🔓 Île ouverte":"🔒 Barrière fermée : toucher pour ouvrir")+'</button><button data-boss="'+s.n+'" class="king'+(bo?" on":"")+'">'+(bo?"👑 Boss vaincu":"⚔️ Valider le boss")+"</button></div>";
-  if(bo)h+='<div class="opens"><b>Quelles îles ce boss a-t-il ouvertes ?</b><br>'+GEO.adj[s.n].filter(function(m){return m!==1}).map(function(m){return '<button class="chip'+(S.acc[m]?" ok":"")+'" data-acc="'+m+'">'+(S.acc[m]?"🔓 ":"🔒 ")+m+" · "+isl(m).nm+"</button>"}).join(" ")+"</div>"}
- h+='<p class="mut" style="margin:6px 0 0">'+s.note+(s.tg?" "+s.tg:"")+"</p>";
- h+='<div class="sub"><button data-t="c" class="'+(cur.tab==="c"?"on":"")+'">Coffres</button><button data-t="l" class="'+(cur.tab==="l"?"on":"")+'">Butin</button><button data-t="b" class="'+(cur.tab==="b"?"on":"")+'">Quoi équiper</button></div>';
- if(cur.tab==="c"){
-  var l=chestsOf(s.n),c=l.filter(function(x){return x.id===cur.c})[0]||l[0];
-  h+='<div class="chips">'+l.map(function(x){return '<button class="chip'+(S.open[x.id]?" ok":"")+(x.id===c.id?" sel":"")+'" data-k="'+x.id+'">#'+x.id+"</button>"}).join("")+"</div>";
-  h+='<div class="det"><svg viewBox="0 0 330 86" role="img" aria-label="Trajet vers le coffre"><defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="'+s.c+'"/></marker></defs><circle cx="30" cy="38" r="14" fill="'+s.c+'"/><text x="30" y="44" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">➜</text><text x="30" y="74" text-anchor="middle" font-size="12" fill="currentColor">Entrée</text><path d="M48,38 C110,8 170,68 250,38" stroke="'+s.c+'" stroke-width="4" fill="none" stroke-dasharray="8 6" marker-end="url(#ar)"/><rect x="262" y="20" width="48" height="36" rx="7" fill="'+(S.open[c.id]?"#2f8f4e":"#c98a1c")+'"/><rect x="262" y="32" width="48" height="6" fill="#0003"/><text x="286" y="74" text-anchor="middle" font-size="12" fill="currentColor" font-weight="700">Coffre #'+c.id+"</text></svg>";
-  h+="<p><b>📍 Où :</b> "+c.lieu+"</p><p><b>➜ Comment :</b> "+c.acces+"</p><p style=\"margin-bottom:0\"><b>🎁 Récompense :</b><br>"+rewChips(c.rec)+"</p></div>";
+ var p=$("#panel"),old=p.querySelector(".pbody"),keep=old&&p.dataset.k===JSON.stringify(cur)?old.scrollTop:0;
+ if(!cur){p.innerHTML=worldPanel()}else{
+ var s=isl(cur.n),l=chestsOf(s.n),t=s.n===18;
+ var h='<div class="phead" style="--c:'+s.c+'"><button class="btn" data-nav="-1" aria-label="Île précédente">‹</button><div><h2>'+(t?"Tour des Boss":s.n+" · "+s.nm)+"</h2><small>"+(s.en?s.en+" · ":"")+"🎁 "+opened(s.n)+"/"+l.length+'</small></div><button class="btn" data-nav="1" aria-label="Île suivante">›</button><button class="btn" id="cl" aria-label="Fermer">✕</button></div>';
+ h+='<div class="ptop">';
+ if(!t){var op=isOpen(s.n),bo=!!S.boss[s.n];h+='<div class="gate"><button class="btn'+(op?" green":"")+'" data-acc="'+s.n+'"'+(s.n===1?" disabled":"")+">"+(op?"🔓 Île ouverte":"🔒 Barrière fermée")+'</button><button class="btn'+(bo?" gold":" red")+'" data-boss="'+s.n+'">'+(bo?"👑 Boss vaincu":"⚔️ Valider le boss")+"</button></div>"}
+ h+='<div class="seg">'+[["c","🎁 Coffres"],["l","🎒 Butin"],["b",t?"👹 Titans":"🛡️ Équiper"],["i","ℹ️ Infos"]].map(function(x){if(t&&x[0]==="l")return "";return '<button class="btn'+(cur.tab===x[0]?" on":"")+'" data-t="'+x[0]+'">'+x[1]+"</button>"}).join("")+"</div></div>";
+ var body="",foot="";
+ if(cur.tab==="c"){var c=l.filter(function(x){return x.id===cur.c})[0]||l[0],o=!!S.open[c.id];
+  body='<div class="chips">'+l.map(function(x){return '<button class="chip'+(S.open[x.id]?" ok":"")+(x.id===c.id?" sel":"")+'" data-k="'+x.id+'">'+(S.open[x.id]?"✓ ":"")+"#"+x.id+"</button>"}).join("")+"</div>";
+  body+='<div class="det"><p><b>📍 Où :</b> '+c.lieu+"</p><p><b>➜ Comment :</b> "+c.acces+"</p><b>🎁 Récompense :</b><br>"+rewChips(c.rec)+"</div>";
   var vt=c.id>54?CH3[c.id]:CHAP[c.i];
-  if(vt!=null)h+='<a class="vid" target="_blank" rel="noopener" href="'+vurl(vt)+'">▶ Voir ce coffre en vidéo <small style="font-weight:400;opacity:.9">(S3M4RiL, ouvre YouTube)</small></a>';
-  if(s.h)h+='<p class="mut" style="margin:6px 0 0"><b>Indices de joueurs (à vérifier) :</b> '+s.h+"</p>";
-  h+='<button class="big'+(S.open[c.id]?" ok":"")+'" data-o="'+c.id+'">'+(S.open[c.id]?"✔ Ouvert (toucher pour annuler)":"Marquer comme ouvert")+"</button>";
+  foot='<button class="btn '+(o?"green":"red")+'" data-o="'+c.id+'">'+(o?"✔ Ouvert (annuler)":"Marquer #"+c.id+" ouvert")+"</button>"+(vt!=null?'<a class="btn vid" target="_blank" rel="noopener" href="'+vurl(vt)+'">▶ Vidéo</a>':"");
  }else if(cur.tab==="l"){
-  if(s.w&&s.w.length){h+='<div class="sec">⚔️ Armes qui tombent</div>'+s.w.map(function(w){var c=RAR[w[1]][1];return '<div class="it" style="--rc:'+c+'"><span class="e">'+TI[w[2]]+'</span><div><b>'+w[0]+'</b><small>'+TY[w[2]].nm+" · "+RAR[w[1]][0]+' <span class="st">'+stars(w[1])+"</span></small></div></div>"}).join("")}
-  else{h+='<div class="sec">⚔️ Armes qui tombent</div><p class="mut" style="margin:2px 0">Aucune arme listée sur cette île.</p>'}
-  if(s.o){var li=lootItems(s.o);h+='<div class="sec">🛡️ Armures, boucliers et objets</div>'+(li||'<p class="mut">'+s.o+"</p>")}
-  if(s.e)h+='<div class="sec">👹 Ennemis</div><p style="margin:2px 0">'+s.e+"</p>";
-  if(s.b)h+='<div class="sec">👑 Boss</div><p style="margin:2px 0">'+s.b+"</p>";
-  h+='<p class="mut">Valeurs de base (jeu 2.1.3). Les sites ne disent pas quel ennemi lâche quel objet.</p>';
- }else{
+  body='<div class="sec">⚔️ Armes</div>'+(s.w.length?s.w.map(function(w){var c=RAR[w[1]][1];return '<div class="it" style="--rc:'+c+'"><span class="e">'+TI[w[2]]+"</span><div><b>"+w[0]+"</b><small>"+TY[w[2]].nm+" · "+RAR[w[1]][0]+' <span class="st">'+stars(w[1])+"</span></small></div></div>"}).join(""):'<p class="mut">Aucune arme listée sur cette île.</p>');
+  if(s.o)body+='<div class="sec">🛡️ Armures et objets</div>'+(lootItems(s.o)||'<p class="mut">'+s.o+"</p>");
+ }else if(cur.tab==="b"){
   var d=D[s.n];
-  if(s.n===18){
-   h+='<p class="mut" style="margin:0 0 4px">Les Titans n\'ont <b>aucune faiblesse</b> : tous les types de dégâts valent pareil. Équipe la défense du type qu\'ils infligent.</p>';
-   h+=TIT.map(function(t){return '<div class="it" style="--rc:'+TC[t.h]+'"><span class="e">'+TI[t.h]+'</span><div><b>'+t.n+'</b><small>Frappe en '+TY[t.h].nm.toLowerCase()+" → "+TY[t.h].def+". "+t.d+"</small></div></div>"}).join("")}
-  else if(d){
-   var att=d.wk||(d.gate&&d.gate!=="ALL"?d.gate:"P");
-   h+='<div class="sec">👹 Les ennemis frappent en</div><div>'+d.hit.map(function(k){return tyChip(k)}).join("")+'</div><p class="mut" style="margin:2px 0">'+d.m+"</p>";
-   h+='<div class="sec">😨 Ils craignent</div><div>'+(d.wk?tyChip(d.wk,"Faible au "):'<span class="ic">Faiblesse non publiée</span>')+"</div>";
-   h+='<div class="res"><div><b>⚔️ Attaque</b><br>'+tyChip(att)+'<br><span class="mut">'+TY[att].arme+'</span><br><span class="mut">Ex. : '+TY[att].ex+'</span></div><div><b>🛡️ Défense</b><br>'+d.hit.map(function(k,i){return tyChip(k,i?"puis ":"")}).join("")+'<br><span class="mut">Monte la '+TY[d.hit[0]].def+(d.hit[1]?" puis la "+TY[d.hit[1]].def:"")+"</span></div></div>";
-   if(d.gate)h+='<div class="sec">🚪 Gardien de l\'île</div><div>'+(d.gate==="ALL"?'<span class="ic">Aucune faiblesse</span>':tyChip(d.gate,"Meilleur : "))+"</div>";
-   if(d.n)h+='<p style="margin:6px 0 0">'+d.n+"</p>";
-   h+='<p class="mut" style="margin:8px 0 0">Source : bestiaire et pages d\'îles de butcherhero.net. Les faiblesses sont des règles de famille (squelettes, zombies, vampires…) non vérifiées en jeu.</p>'}
+  if(t)body=TIT.map(function(x){return '<div class="it" style="--rc:'+TC[x.h]+'"><span class="e">'+TI[x.h]+"</span><div><b>"+x.n+"</b><small>Défense "+TY[x.h].nm.toLowerCase()+". "+x.d+"</small></div></div>"}).join("");
+  else{var att=d.wk||(d.gate&&d.gate!=="ALL"?d.gate:"P");
+   body='<div class="res"><div><b>⚔️ Attaque</b><br>'+tyChip(att)+'<br><span class="mut">'+TY[att].arme+'</span></div><div><b>🛡️ Défense</b><br>'+d.hit.map(function(k,i){return tyChip(k,i?"puis ":"")}).join("")+"</div></div>";
+   body+='<div class="sec">😨 Ce qu\'ils craignent</div>'+(d.wk?tyChip(d.wk,"Faible au "):'<span class="ic">Faiblesse non publiée</span>');
+   if(d.gate)body+='<div class="sec">🚪 Gardien de l\'île</div>'+(d.gate==="ALL"?'<span class="ic">Aucune faiblesse</span>':tyChip(d.gate,"Meilleur : "));
+   body+='<p class="mut">Ennemis : '+d.m+". "+d.n+'</p><p class="mut">Exemples d\'armes : '+TY[att].ex+".</p>"}
+ }else{
+  body='<p style="margin:6px 0">'+s.note+(s.tg?" "+s.tg:"")+"</p>";
+  if(s.e)body+='<div class="sec">👹 Ennemis</div><p style="margin:2px 0">'+s.e+"</p>";
+  if(s.b)body+='<div class="sec">👑 Boss</div><p style="margin:2px 0">'+s.b+"</p>";
+  if(s.h)body+='<div class="sec">💡 Indices de joueurs (à vérifier)</div><p style="margin:2px 0">'+s.h+"</p>";
  }
- p.innerHTML=h;refreshPins()}
+ h+='<div class="pbody">'+body+"</div>"+(foot?'<div class="pfoot">'+foot+"</div>":"");
+ p.innerHTML=h}
+ p.dataset.k=JSON.stringify(cur);var nb=p.querySelector(".pbody");if(nb)nb.scrollTop=keep;
+ refresh()}
+
+/* ---------- popups ---------- */
+var mode="";
+function modal(title,html,wide,m){mode=m||"";var b=$("#mbox");b.className="card"+(wide?" wide":"");b.innerHTML='<div class="mh"><h2>'+title+'</h2><button class="x" id="mclose" aria-label="Fermer">✕</button></div>'+html;$("#modal").style.display="flex"}
+function closeM(){$("#modal").style.display="none";mode=""}
+function showGates(){var h='<div class="bl">';for(var i=1;i<=17;i++)h+="<div><span><b>"+i+"</b> · "+isl(i).nm+'</span><button class="btn'+(isOpen(i)?" green":"")+'" data-acc="'+i+'"'+(i===1?" disabled":"")+">"+(isOpen(i)?"🔓":"🔒")+'</button><button class="btn'+(S.boss[i]?" gold":"")+'" data-boss="'+i+'">👑 Boss</button></div>';
+ var y=$("#mbox").scrollTop;modal("Mes barrières et boss",h+"</div>",true,"g");$("#mbox").scrollTop=y}
+function showOpens(n){modal("👑 Boss de l'île "+n+" vaincu",'<p style="margin:0 0 8px"><b>Quelles îles se sont ouvertes ?</b> Touche-les, puis valide.</p><div class="chips">'+GEO.adj[n].filter(function(m){return m!==1}).map(function(m){return '<button class="chip'+(S.acc[m]?" ok":"")+'" data-acc="'+m+'">'+(S.acc[m]?"🔓 ":"🔒 ")+m+" · "+isl(m).nm+"</button>"}).join("")+'</div><button class="btn green" id="mclose" style="width:100%;margin-top:8px">✔ Terminé</button>',false,"o"+n)}
+function showInfo(){modal("À savoir",'<ul style="padding-left:18px;margin:0"><li>Positions des coffres : butcherhero.net. Les 3 coffres de la Tour des Boss ne sont pas sur la carte.</li><li>Trajets : butcher-hero.com, traduits. Les numéros varient selon les sites.</li><li>Butin : butcherheroatlas.com (jeu 2.1.3). Autres infos : butcher-hero.wiki.</li><li>Faiblesses : règles de famille non vérifiées en jeu.</li><li>Vidéo : S3M4RiL sur YouTube.</li><li>Ta progression reste enregistrée sur cet appareil.</li></ul>')}
+
+/* ---------- onglets, routine, thème ---------- */
+var TASKS=["Codes, Pass des âmes et récompenses gratuites","Vider chaque île (médaille : jusqu'à +50 % dégâts et défense)","Dépenser tous les tickets de la Tour des Boss","Ouvrir le panneau d'événement (boss, ligue, minuteur)","Dépenser les âmes dans l'Arbre des âmes (farm d'abord)"];
+function today(){return new Date().toLocaleDateString("fr-CA")}
+function drawTasks(){if(!S.day||S.day.d!==today())S.day={d:today(),t:{}};var n=0;
+ $("#tasks").innerHTML=TASKS.map(function(x,i){var o=!!S.day.t[i];if(o)n++;return '<button class="btn task'+(o?" green":"")+'" data-task="'+i+'"><b>'+(o?"✅":"⬜")+"</b><span>"+x+"</span></button>"}).join("");
+ $("#tn").textContent=n+"/"+TASKS.length;$("#tbar").style.width=n/TASKS.length*100+"%"}
+function themeIcon(){var d=document.documentElement.dataset.theme==="dark";$("#theme").textContent=d?"☀️":"🌙";$("#theme").title=d?"Passer en mode clair":"Passer en mode sombre"}
+function renderW(){
+ var Wp={T:[["Titan's Fury",5],["Void Ripper",4],["Flame Cutter",3],["Chaos Reaver",2],["Bat Cleaver",1],["Steel Splitter",0]],P:[["Phantom Fang",5],["Abyss Talon",4],["Ember Fang",3],["Phantom Edge",2],["Venom Shard",1],["Savage Fang",0]],C:[["Crimson Thunder",5],["Mystic Mallet",4],["Titan Hammer",3],["Arcane Maul",2],["Toxic Hammer",1],["Stone Breaker",0]]};
+ var R=RAR.concat([["Mythique (événement)","#c0207a"]]);
+ $("#w3").innerHTML=Object.keys(TY).map(function(k){return '<div class="card'+(k==="T"?" on":"")+'" data-wc="'+k+'" style="border-top:7px solid '+TC[k]+'"><h2>'+TI[k]+" "+TY[k].nm+'</h2><p class="mut" style="margin:0">'+TY[k].arme+"</p>"+Wp[k].map(function(w){var r=R[w[1]];return '<div class="it" style="--rc:'+r[1]+'"><span class="e">'+TI[k]+"</span><div><b>"+w[0]+"</b><small>"+r[0]+' <span class="st">'+"★".repeat(w[1]+1)+"</span></small></div></div>"}).join("")+"</div>"}).join("")}
+function renderEv(){
+ $("#evl").innerHTML=EV.map(function(e){return '<div class="card" style="border-top:7px solid var(--acc)"><h2>'+e.ic+" "+e.n+'</h2><p style="margin:0 0 6px">'+e.d+'</p><p class="mut" style="margin:0"><b>Conseil :</b> '+e.tip+"</p></div>"}).join("");
+ var more={"Roi Slime":"Dagues perforantes, marques, vol de vie","Crabe de lave primitif":"Foudre pour retirer les charges, régénération","Vikings":"Armes de Rage, vie maximale","Berserker démoniaque":"Contrôle de sa Rage","Roi vampire":"Foudre sur les acolytes, tue-les vite","La Liche":"Anti-squelettes, marques, critiques"};
+ $("#titl").innerHTML=TIT.map(function(t){return '<div class="card" style="border-top:7px solid '+TC[t.h]+'"><h2>'+TI[t.h]+" "+t.n+'</h2><p style="margin:0 0 6px">'+t.d+"</p>"+tyChip(t.h,"Défense : ")+'<p class="mut" style="margin:4px 0 0"><b>Quoi jouer :</b> '+(more[t.n]||"")+"</p></div>"}).join("")}
 
 document.addEventListener("click",function(e){
- var t=e.target.closest("button");if(!t)return;
- if(t.parentNode&&t.parentNode.id==="tabs"&&t.dataset.v){
-  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b===t)});
-  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+t.dataset.v)});
-  if(t.dataset.v==="map")setTimeout(function(){fit()},30);return}
+ if(e.target.id==="modal"){closeM();return}
+ var t=e.target.closest("button,.isl path");if(!t)return;var d=t.dataset;
+ if(t.closest("#vp")&&!t.closest(".tools")){if(moved>6)return;
+  if(d.c){var n=+d.i,c=+d.c;if(cur&&cur.n===n){cur.c=c;cur.tab="c";draw()}else select(n,c)}
+  else if(d.i&&!(cur&&cur.n===+d.i))select(+d.i);return}
+ if(d.v){document.querySelectorAll("#tabs .btn").forEach(function(b){b.classList.toggle("on",b===t)});document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+d.v)});if(d.v==="map")fit();return}
+ if(d.p){var sec=t.closest(".view");sec.querySelectorAll(".sub .btn").forEach(function(b){b.classList.toggle("on",b===t)});sec.querySelectorAll(".pg").forEach(function(g){g.classList.toggle("on",g.id===d.p)});sec.querySelector(".scroll").scrollTop=0;return}
+ if(d.w){document.querySelectorAll("#w-seg .btn").forEach(function(b){b.classList.toggle("on",b===t)});document.querySelectorAll("[data-wc]").forEach(function(g){g.classList.toggle("on",g.dataset.wc===d.w)});return}
+ if(d.task){S.day.t[d.task]=!S.day.t[d.task];save();drawTasks();return}
+ if(t.id==="theme"){var m=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=m;try{localStorage.setItem("bh_theme",m)}catch(x){}themeIcon();return}
  if(t.id==="info"){showInfo();return}
- if(t.id==="b-gate"){showGates();return}
- if(t.dataset.acc||t.dataset.boss){
-  if(t.dataset.acc){var m=+t.dataset.acc;if(m!==1){S.acc[m]=!S.acc[m];save()}}else setBoss(+t.dataset.boss);
-  if($("#mbox").contains(t))showGates();
-  if(cur)draw();else refreshPins();return}
- if(t.id==="mclose"){$("#modal").style.display="none";return}
- if(t.id==="cl"){cur=null;draw();return}
- if(t.dataset.t&&$("#panel").contains(t)){cur.tab=t.dataset.t;draw();return}
- if(t.dataset.k&&$("#panel").contains(t)){cur.c=+t.dataset.k;draw();var q=P.filter(function(x){return x.id===cur.c})[0];if(q&&q.x!=null)focusOn(q.x,q.y);return}
- if(t.dataset.o){var id=+t.dataset.o;S.open[id]=!S.open[id];save();draw();return}
+ if(t.id==="mclose"){closeM();return}
+ if(t.id==="b-gate"){$("#mbox").scrollTop=0;showGates();return}
+ if(t.id==="b-hide"){hideOpen=!hideOpen;document.querySelectorAll(".pin").forEach(function(p){p.classList.toggle("hid",hideOpen&&!!S.open[p.dataset.c])});draw();return}
+ if(t.id==="cl"){select(null);return}
+ if(d.go){select(+d.go);return}
+ if(d.nav){var i=IS.indexOf(isl(cur.n));select(IS[(i+ +d.nav+IS.length)%IS.length].n);return}
+ if(d.t){cur.tab=d.t;draw();return}
+ if(d.k){cur.c=+d.k;draw();return}
+ if(d.o){S.open[d.o]=!S.open[d.o];save();draw();document.querySelectorAll(".pin").forEach(function(p){p.classList.toggle("hid",hideOpen&&!!S.open[p.dataset.c])});return}
+ if(d.acc){var a=+d.acc;if(a!==1){S.acc[a]=!S.acc[a];save()}var md=mode;draw();if(md==="g")showGates();else if(md.charAt(0)==="o")showOpens(+md.slice(1));return}
+ if(d.boss){var k=+d.boss;setBoss(k);var g=mode==="g";draw();if(g)showGates();else if(S.boss[k])showOpens(k);return}
 });
-document.addEventListener("change",function(e){
- if(e.target.id==="sd"||e.target.id==="sw"){
-  var v=S.isle[cur.n]||{d:"",w:""};
-  if(e.target.id==="sd")v.d=e.target.value;else v.w=e.target.value;
-  S.isle[cur.n]=v;save();draw()}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("#modal").style.display="none"}});
-$("#modal").addEventListener("click",function(e){if(e.target.id==="modal")this.style.display="none"});
- function showGates(){
- var h='<div class="ph"><h2 style="font-size:18px;margin:0">Mes barrières et boss</h2><button class="x" id="mclose">✕</button></div><div class="bl">';
- for(var i=1;i<=17;i++)h+="<span><b>"+i+"</b> · "+isl(i).nm+'</span><button data-acc="'+i+'" class="'+(isOpen(i)?"on":"")+'">'+(isOpen(i)?"🔓":"🔒")+'</button><button data-boss="'+i+'" class="'+(S.boss[i]?"on":"")+'">👑 Boss</button>';
- $("#mbox").innerHTML=h+"</div>";$("#mbox").classList.add("wide");$("#modal").style.display="flex"}
-function showInfo(){
- $("#mbox").classList.remove("wide");
- $("#mbox").innerHTML='<div class="ph"><h2 style="font-size:18px;margin:0">À savoir</h2><button class="x" id="mclose">✕</button></div><ul><li>La carte et les positions des 54 coffres des îles viennent de butcherhero.net. Les 3 coffres de la Tour des Boss ne sont pas sur la carte du monde.</li><li>Les descriptions du trajet viennent de butcher-hero.com, traduites, et rapprochées de chaque coffre par sa récompense. Les numéros varient selon les sites : fie-toi à l\'île et à l\'emplacement.</li><li>Il n\'y a pas de flèche d\'entrée tracée sur la carte : aucun site ne publie ces points. Le schéma ➜ est un repère, pas à l\'échelle.</li><li>Butin par île : butcherheroatlas.com (jeu 2.1.3).</li><li>Types de dégâts et faiblesses : bestiaire de butcherhero.net (règles de famille, non vérifiées en jeu). Là où rien n\'est publié, c\'est écrit.</li><li>Vidéo des 57 coffres : S3M4RiL sur YouTube, liée par repères horaires depuis butcherhero.net. Aucun autre lien vidéo sur les deux sites.</li><li>Les zones VIP des îles 3 et 6 ne sont pas placées sur la carte (positions inconnues).</li><li>Ta progression reste sur cet appareil.</li></ul>';
- $("#modal").style.display="flex"}
-
-function renderW(){
- var Wp={T:[["Void Ripper","Légendaire"],["Titan's Fury","Mythique"],["Flame Cutter","Épique"],["Chaos Reaver","Rare"],["Bat Cleaver","Peu commune"],["Steel Splitter","Commune"]],
- P:[["Abyss Talon","Légendaire"],["Phantom Fang","Mythique"],["Ember Fang","Épique"],["Phantom Edge","Rare"],["Venom Shard","Peu commune"],["Savage Fang","Commune"]],
- C:[["Mystic Mallet","Légendaire"],["Crimson Thunder","Mythique"],["Titan Hammer","Épique"],["Arcane Maul","Rare"],["Toxic Hammer","Peu commune"],["Stone Breaker","Commune"]]};
- var RC={"Commune":["#7a7a7a",1],"Peu commune":["#2f8f4e",2],"Rare":["#2b6cb0",3],"Épique":["#7a3fd0",4],"Légendaire":["#c2610c",5],"Mythique":["#c0207a",6]};
- var out=Object.keys(TY).map(function(k){
-  var rows=Wp[k].map(function(w){var r=RC[w[1]];
-   return '<div class="it" style="--rc:'+r[0]+'"><span class="e">'+TI[k]+'</span><div><b>'+w[0]+'</b><small>'+w[1]+' <span class="st">'+"★".repeat(r[1])+"</span></small></div></div>"}).join("");
-  return '<div class="card" style="border-top:6px solid '+TC[k]+'"><h2>'+TI[k]+" "+TY[k].nm+'</h2><p class="mut" style="margin:0 0 4px"><b>Attaque :</b> '+TY[k].arme+"<br><b>Défense associée :</b> "+TY[k].def+"</p>"+rows+"</div>"}).join("");
- $("#w3").innerHTML=out+'<div class="card" style="grid-column:1/-1"><b>Où les trouver :</b> touche une île sur la carte, onglet « Butin ». Les Mythiques viennent des événements. Les rangs peuvent changer à chaque mise à jour.</div>'}
-function renderEv(){
- $("#evl").innerHTML=EV.map(function(e){return '<div class="it" style="--rc:#b8431f"><span class="e">'+e.ic+'</span><div><b>'+e.n+'</b><small>'+e.d+'<br><b>Conseil :</b> '+e.tip+"</small></div></div>"}).join("");
- $("#titl").innerHTML=TIT.map(function(t){return '<div class="it" style="--rc:'+TC[t.h]+'"><span class="e">'+TI[t.h]+'</span><div><b>'+t.n+'</b><small>Frappe en '+TY[t.h].nm.toLowerCase()+" · défense "+TY[t.h].nm.toLowerCase()+". "+t.d+"</small></div></div>"}).join("")}
-buildPins();renderW();renderEv();draw();
-window.addEventListener("resize",function(){fit()});
-fit();
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("#modal").style.display==="flex")closeM();else if(cur)select(null)}});
+buildMap();renderW();renderEv();drawTasks();themeIcon();draw();fit();
+if(window.ResizeObserver){var ro=0;new ResizeObserver(function(){cancelAnimationFrame(ro);ro=requestAnimationFrame(function(){fit()})}).observe(vp)}
 </script>
 </body>
 </html>
