@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b8431f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Butcher Hero – Carte interactive des îles et des coffres</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2118;--mut:#6f6254;--line:#e2d8c6;--acc:#b8431f;--ok:#2f8f4e;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1511;--card:#251e18;--ink:#f2e9da;--mut:#b3a590;--line:#3a3027;--acc:#ff7a4d;--ok:#5fcf86}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1500px;margin:0 auto;padding:8px 10px 14px}
+h1{font-size:18px;margin:2px 0 6px}
+h2{font-size:16px;margin:0 0 6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:999px;font-weight:600}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.view{display:none}.view.on{display:block}
+.ic{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-weight:700;font-size:13px;background:var(--bg);border:1px solid var(--line);margin:2px 3px 2px 0;white-space:nowrap}
+.ic i{font-style:normal;font-size:16px;line-height:1}
+.ic.w{color:#fff;border:0}
+.it{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--bg);border-left:6px solid var(--rc,#999);margin:4px 0}
+.it .e{font-size:22px;line-height:1}
+.it b{display:block;font-size:14px}
+.it small{color:var(--mut);font-size:12px}
+.st{color:var(--rc);letter-spacing:1px}
+.sec{font-weight:800;margin:10px 0 2px;font-size:14px}
+.tg{display:inline-block;padding:2px 9px;border-radius:8px;color:#fff;font-weight:700;font-size:13px;margin:2px 4px 2px 0}
+.vid{display:flex;align-items:center;gap:8px;margin-top:8px;padding:9px 10px;border-radius:10px;background:#c4302b;color:#fff!important;font-weight:700;text-decoration:none}
+a.vid:hover{filter:brightness(1.1)}
+@media(max-width:600px){body{font-size:14.5px}.wrap{padding:6px 6px 12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.mut{color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Butcher Hero – Carte du monde et des 57 coffres</h1>
+<div class="tabs" id="tabs">
+<button data-v="map" class="on">🗺️ Carte</button>
+<button data-v="weap">⚔️ Armes</button>
+<button data-v="daily">📅 Quotidien &amp; boss</button>
+<button data-v="vip">👑 VIP</button>
+<button id="info">ℹ️ À savoir</button>
+</div>
+
+<section id="v-map" class="view on">
+<style>
+#v-map{position:relative}
+.mapgrid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:950px){.mapgrid{grid-template-columns:1fr 410px}}
+.bar2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.bar2 button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-weight:600}
+.bar2 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.prog{margin-left:auto;font-weight:700}
+#vp{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#2a6f5a;height:calc(100dvh - 150px);min-height:380px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#vp:active{cursor:grabbing}
+#inner{position:absolute;left:0;top:0;width:1024px;height:1400px;transform-origin:0 0}
+#inner.anim{transition:transform .35s ease}
+#inner img{display:block;width:1024px;height:1400px;pointer-events:none;-webkit-user-drag:none}
+.pin{position:absolute;width:30px;height:28px;padding:0;border-radius:7px;border:2px solid #fff;background:var(--c);color:#fff;transform:translate(-50%,-50%) scale(var(--inv,1));z-index:3;box-shadow:0 1px 4px #0007;display:block}
+.pin svg{position:absolute;left:2px;top:2px;width:22px;height:20px}
+.pin .n{position:absolute;right:-7px;top:-8px;min-width:17px;height:17px;border-radius:9px;background:#111;color:#fff;font:700 10px/17px system-ui;text-align:center;padding:0 3px;border:1px solid #fff}
+.pin.ok{background:var(--ok)}
+.pin.ok .n{background:#fff;color:var(--ok)}
+.pin.sel{outline:3px solid #ffe14a;z-index:5}
+.pin.hid{display:none}
+.lab{position:absolute;transform:translate(-50%,-175%) scale(var(--inv,1));z-index:2;background:#000b;color:#fff;border:0;border-radius:8px;padding:2px 7px;font:700 12px/1.2 system-ui;white-space:nowrap}
+.nolab .lab{display:none}
+.zoomb{position:absolute;right:8px;bottom:8px;z-index:6;display:flex;flex-direction:column;gap:6px}
+.zoomb button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c,var(--acc));border-radius:14px;padding:12px;overflow:auto}
+@media(min-width:950px){.panel{max-height:calc(100dvh - 150px)}}
+@media(max-width:949px){.panel{position:fixed;left:6px;right:6px;bottom:6px;max-height:56dvh;z-index:20;display:none;box-shadow:0 -6px 24px #0006}.panel.on{display:block}}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.x{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:3px 10px;font-size:17px}
+.sub{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.sub button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;font-weight:600}
+.sub button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;font-weight:700;font-size:13px}
+.chip.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.chip.sel{outline:2px solid var(--acc)}
+.det{background:var(--bg);border-radius:12px;padding:10px;margin-top:6px}
+.det svg{width:100%;height:auto;max-height:100px}
+.det p{margin:4px 0}
+.sel2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.res>div{background:var(--bg);border-radius:10px;padding:8px}
+.big{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:700}
+.big.ok{background:var(--ok)}
+.wp{display:inline-block;margin:2px 3px 2px 0;padding:3px 8px;border-radius:8px;font-size:12.5px;font-weight:700;color:#fff}
+@media(max-width:480px){.res,.sel2{grid-template-columns:1fr}}
+</style>
+<div class="bar2">
+<button id="b-lab" class="on">🏝️ Noms des îles</button>
+<button id="b-hide">Cacher les ouverts</button>
+<button id="b-tow">🏰 Tour des Boss (3)</button>
+<a class="vid" style="margin:0;padding:6px 10px;border-radius:10px" href="https://www.youtube.com/watch?v=6lii4JHj3nI" target="_blank" rel="noopener">▶ Vidéo des 57 coffres</a>
+<button id="b-fit">⤢ Recentrer</button>
+<span class="prog" id="prog"></span>
+</div>
+<div class="mapgrid">
+<div style="position:relative">
+<div id="vp"><div id="inner"><img src="world.webp" alt="Carte du monde de Butcher Hero" width="1024" height="1400"></div>
+<div class="zoomb"><button id="zi" aria-label="Zoom avant">+</button><button id="zo" aria-label="Zoom arrière">−</button></div></div>
+</div>
+<div class="panel" id="panel"></div>
+</div>
+</section>
+
+<section id="v-weap" class="view">
+<style>
+.w3{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:800px){.w3{grid-template-columns:1fr 1fr 1fr}}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.r{font-size:11px;padding:1px 6px;border-radius:6px;color:#fff;font-weight:700;white-space:nowrap}
+</style>
+<div class="card" style="margin-bottom:8px"><b>La règle :</b> sur chaque île, la fiche (dans le jeu) indique le type de dégâts des ennemis et leur faiblesse. <b>Attaque</b> = le type que les ennemis craignent. <b>Défense</b> = celle du type de dégâts qu'ils infligent. Valable pour les îles ; les Titans suivent d'autres règles (onglet Quotidien).</div>
+<div class="w3" id="w3"></div>
+</section>
+
+<section id="v-daily" class="view">
+<style>
+.d2{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:850px){.d2{grid-template-columns:1fr 1fr}}
+ol,ul{margin:4px 0 0;padding-left:20px}
+li{margin:2px 0}
+</style>
+<div class="d2">
+<div class="card"><h2>Ta routine du jour</h2>
+<ol>
+<li>Récupère codes, Soul Pass (3 tickets + 1 âme Légendaire) et récompenses gratuites.</li>
+<li>Vide chaque île jusqu'au dernier ennemi qui réapparaît : médaille d'île (+10 % dégâts et défense sur l'île par niveau, jusqu'à +50 %).</li>
+<li>Dépense tous les tickets Boss Tower (rechargés chaque jour). Un raid rejoue un étage déjà battu, sans âme.</li>
+<li>Ouvre le panneau d'événement : boss, ligue, perk, minuteur.</li>
+<li>Dépense tes âmes dans l'Arbre des Âmes (nœuds de farm d'abord).</li>
+</ol>
+<p class="mut">Aucun horaire d'événement quotidien ou hebdomadaire n'est publié par les sites : regarde le minuteur dans le jeu.</p></div>
+<div class="card"><h2>Événement Boss Hunt / Crystal Event</h2>
+<ul>
+<li>Difficultés Facile, Moyen, Difficile. Ligues Bronze, Argent, Or, Platine, Diamant : 15 boss vaincus pour monter.</li>
+<li>Un perk aléatoire à chaque début (ex. Iron Skin : +200 % d'armure mais −75 % de soins reçus). Adapte ton équipement au perk.</li>
+<li>Équipe la <b>Crystal Jar</b> pendant les golems de cristal ; Gem Ring pour les gemmes ; Star Compass si la zone donne beaucoup de stats.</li>
+<li>Les 4 boss d'événement sont détaillés dans la carte « Boss d'événement » ci-dessous.</li>
+<li>Armes Mythiques d'événement : Titan's Fury (tranchant), Phantom Fang (perforant), Crimson Thunder (contondant).</li>
+</ul></div>
+<div class="card" style="grid-column:1/-1"><h2>👹 Boss d'événement (Chasse aux boss)</h2><p class="mut" style="margin:0 0 4px"><b>Ce qu'ils craignent :</b> aucun site ne publie de faiblesse ni de type de dégâts pour ces 4 boss. Ils n'ont pas de faiblesse connue : joue ton meilleur type d'attaque et une défense équilibrée, puis suis la tactique de chacun.</p><div id="evl"></div></div>
+<div class="card" style="grid-column:1/-1"><h2>🏰 Boss Tower : les 6 Titans</h2>
+<div id="titl"></div><p class="mut" style="margin:0 0 4px">Aucune faiblesse : tous les types d'arme valent pareil. Monte la défense du type qu'il inflige, et choisis des objets dont la capacité colle au Titan. Chaque 10e étage est « Empowered » (âme Divine). Un « boss affaibli du jour » change chaque jour.</p>
+<table>
+<tr><th>Titan</th><th>Ce qu'il fait</th><th>Quoi jouer</th></tr>
+<tr><td>Slime King</td><td>Se divise en 2 à sa mort (2 fois max)</td><td>Dagues perforantes, marques, vol de vie</td></tr>
+<tr><td>Primal Lava Crab</td><td>Gagne une charge par coup, explose à 10</td><td>Foudre / Choc pour retirer les charges ; régénération</td></tr>
+<tr><td>Vikings</td><td>Chaque mort booste les alliés ; le dernier revient en fantôme</td><td>Armes de Rage ; vie max</td></tr>
+<tr><td>Demonic Berserker</td><td>Gagne de la Rage chaque seconde</td><td>Kits de Rage, contrôle de sa Rage</td></tr>
+<tr><td>Vampire King</td><td>Invoque 4 acolytes toutes les 8 s qui le soignent</td><td>Foudre sur tous les acolytes ; tue les ajouts avant leur sacrifice</td></tr>
+<tr><td>The Lich</td><td>N'attaque pas, invoque un squelette toutes les 1,4 s</td><td>Anti-squelettes, marques, critiques</td></tr>
+</table></div>
+</div>
+</section>
+
+<section id="v-vip" class="view">
+<div class="d2">
+<div class="card"><h2>Pass VIP : ce que chaque niveau bloque</h2>
+<table>
+<tr><th>VIP</th><th>Débloque</th></tr>
+<tr><td>1</td><td>Coffre quotidien</td></tr>
+<tr><td>2</td><td><b>Nouvelle zone sur l'île 3</b> (Crystal Tundra) ; coffre quotidien +25 %</td></tr>
+<tr><td>3</td><td>Auto-farm, cashback quotidien 10 %</td></tr>
+<tr><td>4</td><td><b>5e emplacement d'arme</b></td></tr>
+<tr><td>5</td><td>Cashback quotidien 15 % ; Multicast x3</td></tr>
+<tr><td>6</td><td><b>Nouvelle zone sur l'île 6</b> (Candyland)</td></tr>
+</table>
+<p class="mut">Les îles 3 et 6 comptent chacune 5 groupes d'ennemis réservés au VIP. Aucun site ne les place sur la carte.</p></div>
+<div class="card"><h2>Emplacements d'armes et quêtes de mine</h2>
+<ul>
+<li>Emplacement 2 : porte précoce ou boss au marteau de l'île 1.</li>
+<li>Emplacement 3 : chaîne « Tunnel Treasure » (vers l'île 3).</li>
+<li>Emplacement 4 : chaîne « Pick Hunt ».</li>
+<li>Forgeron : histoire de la mine et récupération du marteau.</li>
+</ul>
+<p style="margin:8px 0 2px"><b>7 chaînes, dans l'ordre :</b> 1 Prologue (potion anti-pierre) · 2 Tunnel Treasure (dynamite d'un ennemi champignon) · 3 Cave Expedition (jetons d'équipement) · 4 Lamp of the Depths (boss nain) · 5 Pick Hunt (chef orc) · 6 Crystal in the Cart (le plus grand golem de cristal) · 7 The Mask's Guard (le plus gros chien de métal). Livre au hub de quêtes quand « Ready to deliver » s'affiche.</p></div>
+<div class="card" style="grid-column:1/-1"><h2>Le Dragon légendaire</h2>
+<ul>
+<li>Le premier, celui qui compte pour l'amulette et l'Arbre des Âmes, est sur <b>l'île 1 (Meadowlands)</b>, près du portail des Titans et de la mare de soin verte.</li>
+<li>Selon les joueurs, d'autres dragons : îles 6, 7, 8, 10, 11, 12 et deux sur chacune des îles 15, 16, 17 (respawn ~4 h puis ~6 h, non officiel).</li>
+<li>Conseil joueurs : gros marteaux à coup unique, régénération en place, tue d'abord les sbires, garde les arbres pour le vol de vie, boucle « frappe puis recule vers la mare verte ».</li>
+</ul></div>
+</div>
+</section>
+
+<p class="mut" style="margin:10px 2px 0">Carte et positions des coffres : butcherhero.net. Butin des îles : butcherheroatlas.com. Autres infos : butcher-hero.com et butcher-hero.wiki. Textes traduits en français.</p>
+</div>
+
+<div id="modal" style="position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:12px;z-index:30"><div class="card" id="mbox" style="max-width:560px;max-height:90dvh;overflow:auto"></div></div>
+
+<script>
+var IS=[
+{n:1,nm:"Meadowlands",c:"#4c9a2a",tg:"Dragon ici : près du portail des Titans et de la mare verte.",note:"Île tutoriel. Mare de soin verte et portail des Titans. Le boss au marteau ouvre la suite (emplacement d'arme 2).",w:[["Steel Splitter",0,"T"],["Savage Fang",0,"P"],["Bat Cleaver",1,"T"]],o:"",e:"PV 41 à 4 306 · dégâts 4 à 170",b:"Boss élite : 4 306 PV, 170 dégâts"},
+{n:2,nm:"Dusty Gulch",c:"#c4552b",note:"Deuxième biome, après la première porte.",w:[["Venom Shard",1,"P"],["Toxic Hammer",1,"C"],["Phantom Edge",2,"P"]],o:"",e:"PV 13 à 27 737 · dégâts 10 à 1 300",b:"Boss élite : 18 796 PV, 1 300 dégâts"},
+{n:3,nm:"Crystal Tundra",c:"#3aa6c9",note:"5 groupes d'ennemis réservés au VIP 2. Les quêtes de mine avancent ici.",w:[["Stone Breaker",0,"C"],["Arcane Maul",2,"C"],["Chaos Reaver",2,"T"]],o:"",e:"PV 1 164 à 37 923 · dégâts 20 à 1 250",b:"Boss élite : 11 519 PV, 1 030 dégâts"},
+{n:4,nm:"Desert Mines",c:"#d49a2a",note:"Quêtes de mine et accès à la forge.",w:[["Ember Fang",3,"P"],["Titan Hammer",3,"C"],["Flame Cutter",3,"T"]],o:"",e:"PV 1 182 à 296 565 · dégâts 280 à 10 000",b:"Boss élite : 32 498 PV, 6 050 dégâts. Rencontre unique : 296 565 PV, 3 140 dégâts"},
+{n:5,nm:"Sun Isles",c:"#2f9e8f",note:"Pas de boss élite, mais une rencontre unique.",w:[],o:"Iron block, Oak round (communs)",e:"PV 18 639 à 452 259 · dégâts 790 à 11 660",b:"Rencontre unique : 270 000 PV, 10 800 dégâts"},
+{n:6,nm:"Candyland",c:"#d9559a",tg:"Dragon signalé par des joueurs.",note:"5 groupes d'ennemis réservés au VIP 6.",w:[["Abyss Talon",4,"P"]],o:"Wooden horns, Slime spawn (communs) ; Dragon spikes, Scarlet Shield (peu communs)",e:"PV 7 463 à 714 981 · dégâts 250 à 46 370",b:"Boss élite : 172 182 PV, 29 120 dégâts. Rencontre unique : 121 449 PV, 11 970 dégâts"},
+{n:7,nm:"Pirate Shores",c:"#2b6cb0",tg:"Dragon signalé par des joueurs.",note:"Le boss de l'île 12 ouvre une des deux portes de cette île.",w:[["Steel Splitter",0,"T"],["Mystic Mallet",4,"C"]],o:"Armures : Abyss maw (commun) ; Spiked dome, Steel guard, Iron studs (peu communs)",e:"PV 62 527 à 3 311 356 · dégâts 6 430 à 140 820",b:"Boss élite : 892 293 PV, 50 590 dégâts",h:"Un coffre sous la promenade : ouvre la porte vers l'île 13, traverse vers le sud, puis rampe sous la promenade."},
+{n:8,nm:"Shroomvale",c:"#8b5cf6",tg:"Dragon signalé par des joueurs.",note:"Entrées cachées près de l'arche et de la mine.",w:[["Stone Breaker",0,"C"],["Savage Fang",0,"P"],["Void Ripper",4,"T"]],o:"Stone Bind (commun), Stone disk (peu commun), Bronze crest, Demon horns, Eagle crest (rares)",e:"PV 31 150 à 7 071 775 · dégâts 30 300 à 336 200",b:"3 boss élites : de 1,2 M à 4,7 M PV",h:"Indices : sur le tuyau au nord des trois ponts ; sous la rampe, de droite à gauche ; sous la plateforme du boss ; un tuyau presque invisible descend vers la droite."},
+{n:9,nm:"Ember Isles",c:"#e0481f",note:"Bords de lave et salles annexes.",w:[["Venom Shard",1,"P"],["Toxic Hammer",1,"C"],["Bat Cleaver",1,"T"]],o:"Wooden horns, Oak round (communs) ; Ember core, Crimson fang (rares)",e:"PV 460 591 à 18 252 435 · dégâts 69 700 à 550 180",b:"Boss élite : 6 926 978 PV, 550 180 dégâts",h:"Indice : à droite du cristal de géode, sous les escaliers."},
+{n:10,nm:"Abandoned Polar Outpost",c:"#6aa7d8",tg:"Dragon signalé par des joueurs.",note:"Son boss ouvre Twisted Island.",w:[["Phantom Edge",2,"P"],["Chaos Reaver",2,"T"],["Arcane Maul",2,"C"],["Abyss Talon",4,"P"]],o:"Slime spawn, Abyss maw (communs) ; Golden spikes (rare)",e:"PV 2,4 M à 109 M · dégâts 221 990 à 802 610",b:"4 boss élites (de 6,5 M à 109 M PV)",h:"Indice : un des deux coffres cachés est derrière la cabane près des mineurs aux masques à gaz."},
+{n:11,nm:"Twisted Island",c:"#9a6bb0",tg:"Dragon signalé près du pont en bois.",note:"Chemins déformés, caméra lente.",w:[["Phantom Edge",2,"P"],["Ember Fang",3,"P"],["Mystic Mallet",4,"C"]],o:"Iron block, Stone Bind (communs)",e:"PV 1,7 M à 121 M · dégâts 198 530 à 1 591 440",b:"3 boss élites (de 21 M à 45 M PV)",h:"Indice : le quatrième coffre est sous terre, entrée près du cristal."},
+{n:12,nm:"Ancient Workshop",c:"#6b7c85",tg:"Dragon signalé par des joueurs.",note:"Salles de machines et couloirs latéraux. Son boss ouvre la porte vers l'île 13.",w:[["Arcane Maul",2,"C"],["Titan Hammer",3,"C"],["Void Ripper",4,"T"]],o:"Dragon Spikes, Scarlet Shield (peu communs) ; Graveeye Visor, Graveeye Aegis (épiques)",e:"PV 7,1 M à 296 M · dégâts 416 400 à 3 508 800",b:"3 boss élites (de 112 M à 179 M PV)",h:"Indice : les tuyaux près du mur est."},
+{n:13,nm:"Lost Ship",c:"#1f7a8c",note:"Un coffre est verrouillé derrière un boss.",w:[["Chaos Reaver",2,"T"],["Flame Cutter",3,"T"]],o:"Spiked dome, Iron studs (peu communs) ; Bronze crest (rare) ; Prismcore Drillmask, Prismcore Ward (épiques)",e:"PV 15 M à 655 M · dégâts 1,2 M à 7,7 M",b:"2 boss élites : 146 M et 390 M PV",h:"Indice : un coffre est à l'intérieur de la coquille d'escargot."},
+{n:14,nm:"Deity Village",c:"#c99a1c",note:"Milieu à fin de carte.",w:[],o:"Armures et boucliers : Steel guard, Stone disk (peu communs) ; Demon horns (rare) ; Sunwheel Crown, Sunwheel Deflector (épiques)",e:"PV 423 M à 3,3 Md · dégâts 3,4 M à 18,2 M",b:"3 boss élites (de 461 M à 808 M PV)",h:"Indice : descends les marches là où le bâtiment cache l'accès ; le coffre est dessous."},
+{n:15,nm:"Land of the Damned",c:"#6d3fa0",tg:"Deux dragons signalés par des joueurs.",note:"Aussi appelée Hundred Graves. Un coffre est protégé par un gardien (boss).",w:[],o:"Armures : Wooden horns, Stone Bind, Oak round (communs) ; Dragon spikes, Scarlet Shield (peu communs) ; Golden spikes, Crimson fang (rares) ; Graveeye Visor, Graveeye Aegis (épiques) ; Runekeeper Face, Runekeeper Bastion (légendaires)",e:"PV 54,6 M · dégâts 3,5 M à 36,2 M",b:"3 boss élites : 1,0 Md, 1,5 Md et 2,5 Md PV"},
+{n:16,nm:"Nightwood",c:"#4a3a8a",tg:"Deux dragons signalés par des joueurs.",note:"Un coffre est derrière un mur de cristal : brise-le avec une arme contondante. Accessible depuis l'île 17.",w:[],o:"Aucune arme. Armures : Slime spawn, Abyss maw (communs) ; Spiked dome, Iron studs (peu communs) ; Eagle crest, Ember core (rares) ; Prismcore Drillmask, Prismcore Ward (épiques) ; Cogsmith Mask, Cogsmith Plate (légendaires)",e:"PV 99 M à 9,3 Md · dégâts 8 M à 65,7 M",b:"2 boss élites : 1,1 Md et 1,8 Md PV"},
+{n:17,nm:"Vampire's Sanctum",c:"#a01c3c",tg:"Deux dragons signalés par des joueurs.",note:"Dernière île numérotée. Une porte encadrée sert d'indice pour un coffre.",w:[],o:"Iron block, Stone Bind (communs) ; Steel guard, Stone disk (peu communs) ; Sunwheel Crown, Sunwheel Deflector (épiques) ; Flare Shell, Flare Wing (légendaires)",e:"PV 401 M à 57,6 Md · dégâts 13 M à 280 M",b:"3 boss élites. Rencontre unique « Death » : 57,6 Md PV, 280 M dégâts",h:"Indice : un coffre côté nord-est du château."},
+{n:18,nm:"Tour des Boss",c:"#0e7490",note:"3 coffres cachés dans les arènes des Titans. Il suffit de battre un des deux Titans de chaque paire. Ils ne sont pas sur la carte du monde. Accès rapportés par des joueurs, non vérifiés.",w:[],o:"",e:"",b:""}
+];
+/* [numéro, île, x %, y %, lieu, accès, récompense] */
+var P=[
+[1,1,45,43.89,"Sous la plateforme en bois aux bannières bleues, à côté du mur d'herbe et de pierre.","Approche de l'espace sous la plateforme.","Santé +10, dégâts tranchants +2, +1 %"],
+[2,2,34.6,39.91,"Sur l'échafaudage en bois contre la roche rouge, au-dessus des tonneaux et des caisses.","Monte par la corniche de roche rouge.","Savage Fang (arme commune), dégâts perforants +1 %"],
+[3,3,59.2,26.92,"Sur une étroite corniche enneigée, à côté de la clôture bordée de cyan.","Suis la corniche le long de la clôture.","Régénération +5, +1 %"],
+[4,4,61.52,38.98,"Sur la corniche de roche orange où le désert rejoint la falaise enneigée.","Longe le bâtiment bordé de bleu, puis contourne le rocher. Conseil de joueur : entrée dans le coin supérieur droit, contourne le boss par derrière.","Santé +500, dégâts tranchants +30, +1 %"],
+[5,5,37.41,50.21,"Sur une petite corniche verte derrière les hauts piliers de pierre sombre, au bord de l'eau.","Contourne les piliers jusqu'à leur face tournée vers l'eau.","Défense tranchante +100, +1 %"],
+[6,5,46.73,55.2,"Dans la jungle dense, derrière les racines pendantes.","Avance dans le feuillage jusqu'à l'apparition du bouton Ouvrir.","Dégâts perforants +20, +1 %"],
+[7,6,61.89,64.74,"Sur la corniche verte surélevée, près du pont arc-en-ciel et des arbres roses.","Approche l'extrémité de la corniche, côté pont.","Défense perforante +100, +1 %"],
+[8,6,77.26,68.71,"Dans une zone verte cachée, jonchée d'os, derrière le terrain en bonbons. Derrière une part de gâteau, dans une ouverture du mur entre les arbres roses.","Entre par le mur à côté du grand gâteau violet. Une créature est à côté : frappe-la puis recule.","Titan Hammer (arme Épique)"],
+[9,6,58.57,54.54,"Au pied de la falaise de roche orange, à côté du chemin en bonbons, blotti contre la falaise.","Longe le chemin en bonbons jusqu'à la falaise.","Dégâts contondants +50, +1 %"],
+[10,6,72.67,60.89,"Dans l'interstice sous une corniche verte en surplomb, entre les arbres roses et une grande figurine en pain d'épice.","Entre à côté de la figurine.","Régénération +20, +1 %"],
+[11,7,18.22,30.86,"Sur la structure en bois à côté du grand coquillage spiralé rose.","Suis la rampe en bois et le bord de la plateforme.","Dégâts tranchants +60, +1 %"],
+[12,7,9.57,35.91,"Au bout de la poutre courbe en bois qui dépasse de la proue du navire, au-dessus de l'eau.","Marche le long de la poutre.","Défense contondante +100, +1 %"],
+[13,7,23.16,28.76,"Sur une étroite corniche orange, à l'extérieur du parapet de pierre, près de la grue en bois.","Contourne le bord extérieur.","Vitesse de déplacement, Flame Cutter (arme Épique)"],
+[14,7,8.24,27.48,"Sur la plateforme en bois qui s'avance au-dessus de l'eau, à côté de caisses grillagées empilées.","Suis la structure en bois jusqu'à la plateforme.","Santé +1 000, +1 %"],
+[15,8,33.03,19.61,"Sur le tuyau brun courbé, au-dessus des passerelles.","Marche le long du tuyau.","Âmes ×3, défense tranchante +1 %"],
+[16,8,38.26,29.45,"Sur la grande étagère de roche rose saumon, au-dessus de l'eau turquoise.","S'ouvre depuis le bord de la roche.","Défense tranchante +500, +1 %"],
+[17,8,40.91,21.05,"Sous la grande plateforme de pierre, à côté des marches grises bordées de crânes.","Le chemin passe sous la plateforme.","Dégâts perforants +100, +1 %"],
+[18,8,41.67,11.12,"Sur une petite plateforme bleue, au-delà du chemin de pierre principal.","Passe par la poutre étroite en bois.","Vol de vie +30, +1 %"],
+[19,9,65.63,33.65,"Sur une petite corniche violette, à l'extérieur du pavage incurvé.","Suis le bord extérieur du mur pavé.","Défense perforante +300, +1 %"],
+[20,9,85.94,22.87,"Sur une petite étagère de roche sombre, au-dessus de la lave, à côté de l'ouverture brisée.","Approche depuis la zone pavée.","Régénération +50, +1 %"],
+[21,9,76.05,28.23,"Sur la terrasse de dalles violettes avec l'arbre mort, au-dessus des marches de pierre incurvées.","Monte les marches incurvées.","Âmes ×50"],
+[22,9,88.44,30.78,"Sur la plateforme de roche beige, au-delà d'un énorme os pâle et de racines emmêlées, au bord de la zone verte.","Passe l'os et les racines.","Dégâts contondants +200, +1 %"],
+[23,10,56.93,48.59,"À l'intérieur de la petite structure verte type mine, sous l'avancée de neige, cachée par des sapins.","Entre à côté du bâtiment.","Défense contondante +500, +1 %"],
+[24,10,75.45,59.32,"Dans le renfoncement de glace étroit, là où la falaise enneigée rejoint le terrain vert couvert de bonbons.","Suis la fissure entre les faces de glace.","Blocage +1 %, valeur de blocage +1 %"],
+[25,10,75.44,45.67,"Derrière les sapins enneigés et la face de glace en saillie, près de la rangée de piliers de pierre pâle.","L'invite d'ouverture apparaît alors que ton personnage est masqué par la neige.","Santé +5 000, +1 %"],
+[26,10,81.43,61.14,"Sur l'étroite corniche enneigée sous la falaise de glace, à côté de la structure en bois.","Suis le bord enneigé.","Dégâts tranchants +250, +1 %"],
+[27,11,86.36,44.17,"Sur la corniche de falaise beige, sous les grandes racines en surplomb.","Quitte le sentier et suis le bord étroit autour des racines.","Défense tranchante +1 000, +1 %"],
+[28,11,92.68,37.81,"Sur la corniche en bois sous le pont en pente, près du dragon.","Suis la section inférieure en bois à côté du pont.","Vol de vie +120, +1 %"],
+[29,11,91.5,40.07,"À l'intérieur de la souche d'arbre creuse, à côté du sentier vert pâle.","Entre par l'ouverture entre les tronçons.","Esquive +1 %, Ember Fang (arme Épique)"],
+[30,11,78.39,43.16,"Derrière la grande dalle de glace blanche, à la frontière entre terrain enneigé et terrain à racines.","Contourne la dalle.","Dégâts perforants +200, +1 %"],
+[31,12,61.76,19.71,"À l'intérieur de la base de la grande tour turquoise.","Entre par l'entrée en forme de bouche.","Régénération +150, +1 %"],
+[32,12,59.28,12.01,"Sur l'étagère enneigée étroite, derrière la grande face de pierre.","Contourne le côté droit de la face.","Défense perforante +1 500, +1 %"],
+[33,12,67.31,23.42,"Sur une étagère enneigée étroite, à côté des tuyaux cyan, entre les structures glacées et la face de roche violette.","Suis l'étagère le long des tuyaux.","Dégâts contondants +1 000, +1 %"],
+[34,12,79.73,8.3,"Au bout d'une fine poutre en bois qui part du bord enneigé et traverse l'écart sombre.","Marche sur la poutre.","Âmes ×1"],
+[35,13,22.31,43.19,"Sur une saillie rocheuse surmontée de vert, sous la grande racine rose au bord de l'eau.","Longe le bord de l'eau jusqu'à la saillie.","Santé +20 000, +1 %"],
+[36,13,13.25,46.1,"Près de la grande structure violette en forme de fleur, à côté du sentier herbeux et du pont en bois.","Suis le sentier herbeux.","Void Ripper (arme Légendaire), Âmes ×10"],
+[37,13,23.69,35.39,"Sur la jetée en bois où Pirate Shores rejoint Lost Ship, entre les caisses et les boîtes empilées.","La carte passe à Lost Ship quand tu entres.","Dégâts tranchants +1 000, +1 %"],
+[38,13,4.52,49.46,"Sur le petit rocher carré vert dans l'eau, à côté du pont brisé.","Rejoins le rocher depuis le pont brisé.","Défense contondante +2 000, +1 %"],
+[39,14,26.88,54.63,"Sous une arche de pierre, à côté de la passerelle en bois et du buisson vert rond.","Entre par l'ouverture sous l'arche.","Vol de vie +300, +1 %"],
+[40,14,22.59,65.15,"À côté d'un sapin, au bord de la falaise herbeuse, au-dessus du pont de pierre brisé.","Longe le bord de la falaise.","Dégâts perforants +1 000, +1 %"],
+[41,14,17.04,54.78,"Au bord de la falaise herbeuse, au bout du pont en bois et de la grande racine rose.","Approche le bord à côté des arbres ronds.","Défense tranchante +2 000, +1 %"],
+[42,14,21.47,58.71,"Au petit bâtiment à toit orange, à côté de la tour ronde, du tonneau et du gros sanglier, sous le grand champignon orange.","Le point de collecte est masqué par le bâtiment : contourne-le.","Esquive +1 %, Âmes ×3"],
+[43,15,17.42,77.83,"Derrière la basse face de roche violette, près de l'arbre nu et du liquide vert, au-delà du bâtiment à toit violet.","Entre dans l'espace derrière la roche.","Dégâts contondants +3 000, +1 %"],
+[44,15,35.72,63.54,"Sur une étroite corniche violette à l'extérieur du mur de pierre, à côté du liquide vert vif et sous les rochers.","Suis l'extérieur du mur.","Régénération +500, +1 %"],
+[45,15,25.04,69.22,"Dans la porte sombre du mausolée, à côté des tombes.","Entre par la porte à sa base.","Critique +1 %, dégâts critiques +10 %"],
+[46,15,18.06,71.48,"Sous le pont de pierre, à l'entrée du terrain de cimetière violet.","Passe dessous plutôt que par la passerelle haute.","Défense perforante +4 000, +1 %"],
+[47,16,34.36,88.09,"Sur la plateforme à toit violet, au bord de la falaise.","Traverse la poutre en bois qui relie le bâtiment à la colline.","Dégâts tranchants +2 800, +1 %"],
+[48,16,38.34,90.74,"Cachée parmi les sapins, dans le coin du cimetière.","Marche dans les arbres le long du mur.","Défense contondante +5 000, +1 %"],
+[49,16,53.48,84.38,"Derrière l'arbre mort, à côté du mur de pierre et du liquide vert vif.","Contourne l'arbre par le bord extérieur.","Blocage +1 %, valeur de blocage +1 %"],
+[50,16,40.51,81.94,"Sur le petit toit violet entre les sapins, à côté du pont de pierre.","Monte depuis le pont de pierre.","Santé +100 000, +1 %"],
+[51,17,47.01,70.44,"Sur l'étroite corniche verte, à côté de la tour du château et des sapins.","Longe la tour du château.","Défense tranchante +6 000, +1 %, vol de vie +1 %"],
+[52,17,58.78,73.51,"À l'intérieur de l'arche de pierre, à la base de la structure à toit violet.","Entre par l'étroite ouverture sous le toit.","Abyss Talon (arme Légendaire), Âmes ×3"],
+[53,17,65.07,74.95,"Sur une petite plateforme de pierre grise, derrière la grille barrée, au-dessus du liquide vert vif.","L'approche commence à côté de la grille et des squelettes.","Âmes ×1"],
+[54,17,63.18,82.39,"Sur le rebord extérieur étroit du mur du château, au-dessus du liquide vert vif.","Suis la corniche extérieure.","Dégâts perforants +2 500, +1 %, vol de vie +1 000"],
+[55,18,null,null,"Arène « Mer » (Slime King ou Primal Lava Crab) : grand coquillage à gauche.","Descends le chemin en spirale dans le sens horaire ; le coquillage du haut contient le coffre.","Régénération +50, +1 %, Âmes ×3"],
+[56,18,null,null,"Arène « Nordique » (Vikings ou Demonic Berserker) : sous la corne de la statue, à droite du visage.","Contourne le rocher entre le casque et la corne droite, puis suis le chemin dans le sens horaire.","Santé +5 000, +1 %, Âmes ×3"],
+[57,18,null,null,"Arène « Vampires » (Vampire King ou The Lich) : troisième plateforme à droite.","Sur le rebord, puis descends en spirale sous le pont. Pour l'arène de la Liche : côté droit, derrière la maison à porte verte, contourne l'arbre par l'extérieur.","Vol de vie +300, +1 %, Âmes ×3"]
+].map(function(a){return{id:a[0],i:a[1],x:a[2],y:a[3],lieu:a[4],acces:a[5],rec:a[6]}});
+
+var TY={
+T:{nm:"Tranchant",arme:"Haches et cleavers",def:"défense tranchante",ex:"Void Ripper, Titan's Fury, Flame Cutter, Chaos Reaver, Bat Cleaver, Steel Splitter"},
+P:{nm:"Perforant",arme:"Couteaux, dagues et fangs",def:"défense perforante",ex:"Abyss Talon, Phantom Fang, Ember Fang, Phantom Edge, Venom Shard, Savage Fang"},
+C:{nm:"Contondant",arme:"Marteaux",def:"défense contondante",ex:"Mystic Mallet, Crimson Thunder, Titan Hammer, Arcane Maul, Toxic Hammer, Stone Breaker"}
+};
+var RAR=[["Commun","#7a7a7a"],["Peu commun","#2f8f4e"],["Rare","#2b6cb0"],["Épique","#7a3fd0"],["Légendaire","#c2610c"]];
+
+var D={
+1:{hit:["T"],wk:null,gate:"ALL",m:"Recrues et guerriers (tranchant) ; arbres (perforant)",n:"Le gardien n'a aucune faiblesse (tous types égaux)."},
+2:{hit:["P"],wk:null,gate:"P",m:"Recrues, chevaliers, guerriers (perforant)",n:"Le lancier invulnérable résiste presque à tout le perforant : frappe-le en tranchant ou contondant."},
+3:{hit:["C","P"],wk:null,gate:"C",m:"Recrues, chevaliers, guerriers (contondant) ; ennemis VIP (perforant)",n:"Gardien de l'île faible au contondant."},
+4:{hit:["T","P"],wk:null,gate:"P",m:"Recrues, chevaliers, guerriers (tranchant) ; guerrier perforant ; arbre du désert (perforant)",n:"L'arbre du désert est faible au tranchant (190 %), seulement 10 % des autres types."},
+5:{hit:["T"],wk:"P",gate:"P",m:"Recrues, chevaliers, guerriers, lanciers d'élite (tranchant)",n:""},
+6:{hit:["P"],wk:"C",gate:"C",m:"Recrues, chevaliers, guerriers, rampants (perforant) ; dragon gardien (3 types)",n:"Le dragon gardien frappe avec les 3 types : monte les 3 défenses."},
+7:{hit:["C"],wk:"T",gate:"T",m:"Recrues, chevaliers, guerriers (contondant) ; dragon gardien (3 types)",n:""},
+8:{hit:["T"],wk:"P",gate:"P",m:"Recrues, chevaliers, guerriers (tranchant) ; dragon gardien (3 types)",n:""},
+9:{hit:["P"],wk:"C",gate:"C",m:"Recrues, chevaliers, guerriers, petit dragon (perforant)",n:"Le gardien de cristal n'a aucune résistance."},
+10:{hit:["C","P"],wk:null,gate:"P",m:"Chevaliers lourds, brutes, petit dragon de glace (contondant) ; lanciers bloqueurs (perforant)",n:"Faiblesse non publiée. Le site conseille le perforant contre le gardien (information contradictoire)."},
+11:{hit:["T"],wk:"P",gate:"P",m:"Recrues, chevaliers, guerriers (tranchant)",n:"Le dragon de l'île est faible au perforant."},
+12:{hit:["P"],wk:"C",gate:"C",m:"Recrues, chevaliers, guerriers (perforant)",n:"Le dragon de glace est faible au contondant."},
+13:{hit:["C"],wk:"T",gate:"T",m:"Recrues, chevaliers, guerriers (contondant)",n:""},
+14:{hit:["T"],wk:null,gate:"P",m:"Guerriers et chevaliers renforcés (tranchant)",n:"Faiblesse non publiée. Perforant conseillé contre le gardien."},
+15:{hit:["P"],wk:"C",gate:"C",m:"Squelettes (perforant) ; dragon osseux (3 types)",n:"Les squelettes sont faibles au contondant."},
+16:{hit:["C"],wk:"T",gate:"T",m:"Zombies (contondant) ; dragon osseux (3 types)",n:"Le guerrier zombie résiste au perforant et au contondant : frappe en tranchant."},
+17:{hit:["T"],wk:"P",gate:null,m:"Vampires, fantômes (tranchant) ; dragon osseux (3 types)",n:"Tous les vampires sont faibles au perforant."}
+};
+var CHAP={1:0,2:18,3:37,4:62,5:92,6:125,7:204,8:272,9:350,10:425,11:505,12:588,13:671,14:739,15:821,16:900,17:978};
+var CH3={55:1044,56:1084,57:1118};
+var VID="6lii4JHj3nI";
+function vurl(t){return "https://www.youtube.com/watch?v="+VID+"&t="+t+"s"}
+var TC={T:"#c0392b",P:"#2b6cb0",C:"#8a5a2b"},TI={T:"🪓",P:"🗡️",C:"🔨"};
+function tyChip(k,pre){return '<span class="ic w" style="background:'+TC[k]+'"><i>'+TI[k]+'</i>'+(pre||"")+TY[k].nm+"</span>"}
+var RRX=[[/^(Santé)/,"❤️"],[/^Régénération/,"💚"],[/^Vol de vie/,"🩸"],[/^Âmes/,"👻"],[/^Esquive/,"💨"],[/blocage/i,"🧱"],[/^Critique|critiques/,"💥"],[/^Vitesse/,"👟"]];
+var WN={"Titan Hammer":["C",3],"Flame Cutter":["T",3],"Ember Fang":["P",3],"Void Ripper":["T",4],"Abyss Talon":["P",4],"Savage Fang":["P",0]};
+function stars(r){return "★".repeat(r+1)+"☆".repeat(4-r)}
+function rewChips(rec){
+ return rec.split(/, (?=[A-ZÂÉa-zéèêâ])/).map(function(t){t=t.trim();var h="";
+  var wm=t.match(/^(.+?) \(arme (.+?)\)$/)||t.match(/^(.+?)(?= \(|$)/);
+  var nm=t.replace(/ \(.*$/,"");
+  if(WN[nm]){var w=WN[nm],c=RAR[w[1]][1];return '<span class="ic w" style="background:'+c+'"><i>'+TI[w[0]]+"</i>"+nm+" · "+RAR[w[1]][0]+"</span>"}
+  var m=t.match(/^(Défense|Dégâts|dégâts|défense) (tranchant|perforant|contondant)e?s?/i);
+  if(m){var k={tranchant:"T",perforant:"P",contondant:"C"}[m[2].toLowerCase()],isd=/^d[ée]fense/i.test(t);
+   return '<span class="ic" style="border-color:'+TC[k]+'"><i>'+(isd?"🛡️":"")+TI[k]+"</i>"+t+"</span>"}
+  if(/^\+[\d ]+ ?%$/.test(t))return '<span class="ic"><i>✨</i>'+t+"</span>";
+  var ic="🎁";RRX.forEach(function(r){if(ic==="🎁"&&r[0].test(t))ic=r[1]});
+  return '<span class="ic"><i>'+ic+"</i>"+t+"</span>"}).join("")}
+var RK={"commun":0,"peu":1,"rare":2,"épique":3,"légendaire":4};
+function rk(w){w=w.toLowerCase();for(var k in RK)if(w.indexOf(k)===0||w.indexOf(k)>-1&&k!=="commun")return RK[k];return 0}
+function lootItems(o){
+ var t=o.replace(/^[^:]*:\s*/,"").replace(/^Aucune arme\.\s*/,"");var out="";
+ t.split(/\s*;\s*/).forEach(function(seg){var m=seg.match(/^(.*)\((.+?)\)\s*$/);if(!m)return;
+  var r=m[2].toLowerCase().indexOf("peu")===0?1:rk(m[2]);
+  m[1].split(/,\s*/).forEach(function(n){if(!n.trim())return;var c=RAR[r][1];
+   var em=/horn|visor|mask|crest|crown|face|dome|drillmask/i.test(n)?"⛑️":/shield|aegis|ward|guard|round|deflector|bastion|plate|wing|shell|disk|spikes|studs|bind|block|spawn|maw|core|fang/i.test(n)?"🛡️":"🎒";
+   out+='<div class="it" style="--rc:'+c+'"><span class="e">'+em+'</span><div><b>'+n.trim()+'</b><small>'+RAR[r][0]+' <span class="st">'+stars(r)+"</span></small></div></div>"})});
+ return out}
+var EV=[
+{n:"Chevalier noir",ic:"⚔️",d:"0,8× PV, 1,3× dégâts. Se soigne par paliers : 4 % au-dessus de 70 % de vie, 10 % entre 20 et 70 %, 30 % sous 20 %.",tip:"Garde régénération ou vol de vie, frappe fort et vite pour finir sous 20 %."},
+{n:"Gardien antique de la forêt",ic:"🌳",d:"1,8× PV. Après 20 s, se régénère jusqu'à 30 % de vie par seconde pendant 3 s. Réputé le plus dur.",tip:"Beaucoup de dégâts d'un coup pour passer entre deux régénérations."},
+{n:"Troll féroce",ic:"👹",d:"Vitesse ×2, 0,8× dégâts. Ses attaques s'accélèrent à chaque coup reçu (jusqu'à 40 cumuls).",tip:"Build long : défense et régénération, il devient très rapide."},
+{n:"Colosse pirate",ic:"🏴‍☠️",d:"0,5× dégâts. Renvoie une partie des dégâts : de 10 % à pleine vie jusqu'à 60 % juste avant de mourir.",tip:"Garde beaucoup de vie : le renvoi grimpe en fin de combat."}
+];
+var TIT=[
+{n:"Slime King",h:"T",d:"Se divise en 2 à sa mort."},
+{n:"Primal Lava Crab",h:"P",d:"Gagne une charge par coup, explose à 10."},
+{n:"Vikings",h:"C",d:"Chaque mort booste les alliés."},
+{n:"Demonic Berserker",h:"C",d:"Gagne de la Rage chaque seconde."},
+{n:"Vampire King",h:"P",d:"Invoque 4 acolytes toutes les 8 s."},
+{n:"The Lich",h:"T",d:"Invoque un squelette toutes les 1,4 s."}
+];
+var S={open:{},isle:{}};
+try{var raw=localStorage.getItem("bh_carte2");if(raw)S=JSON.parse(raw)}catch(e){}
+function save(){try{localStorage.setItem("bh_carte2",JSON.stringify(S))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function isl(n){return IS.filter(function(s){return s.n===n})[0]}
+function chestsOf(n){return P.filter(function(c){return c.i===n})}
+function opened(n){return chestsOf(n).filter(function(c){return S.open[c.id]}).length}
+
+/* ---------- carte : zoom et déplacement ---------- */
+var W=1024,H=1400,view={x:0,y:0,z:1},minZ=.3,maxZ=4;
+var vp=$("#vp"),inner=$("#inner");
+function apply(){inner.style.transform="translate("+view.x+"px,"+view.y+"px) scale("+view.z+")";inner.style.setProperty("--inv",String(1/view.z))}
+function clampV(){var r=vp.getBoundingClientRect(),m=60;
+ view.x=Math.min(r.width-m,Math.max(m-W*view.z,view.x));
+ view.y=Math.min(r.height-m,Math.max(m-H*view.z,view.y))}
+function fit(anim){var r=vp.getBoundingClientRect();if(r.width<10)return;
+ minZ=Math.min(r.width/W,r.height/H);view.z=minZ;view.x=(r.width-W*minZ)/2;view.y=(r.height-H*minZ)/2;go(anim)}
+function go(anim){clampV();if(anim){inner.classList.add("anim");setTimeout(function(){inner.classList.remove("anim")},380)}apply()}
+function zoomAt(f,cx,cy,anim){var nz=Math.min(maxZ,Math.max(minZ,view.z*f)),k=nz/view.z;
+ view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.z=nz;go(anim)}
+function focusOn(xp,yp){var r=vp.getBoundingClientRect(),z=Math.max(view.z,minZ*2.6);if(z>maxZ)z=maxZ;
+ view.z=z;var narrow=window.innerWidth<950;
+ view.x=r.width/2-xp/100*W*z;view.y=(narrow?r.height*.28:r.height/2)-yp/100*H*z;go(true)}
+var ptr={},moved=0,pinch=null;
+vp.addEventListener("pointerdown",function(e){ptr[e.pointerId]={x:e.clientX,y:e.clientY};moved=0;pinch=null});
+window.addEventListener("pointermove",function(e){var p=ptr[e.pointerId];if(!p)return;
+ var ids=Object.keys(ptr);
+ if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]];
+  if(e.pointerId==ids[0]){a={x:e.clientX,y:e.clientY}}else{b={x:e.clientX,y:e.clientY}}
+  var d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=vp.getBoundingClientRect();
+  if(pinch){zoomAt(d/pinch.d,mx-r.left,my-r.top);view.x+=mx-pinch.mx;view.y+=my-pinch.my;go()}
+  pinch={d:d,mx:mx,my:my};moved=99}
+ else{var dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){view.x+=dx;view.y+=dy;go()}}
+ p.x=e.clientX;p.y=e.clientY});
+function up(e){delete ptr[e.pointerId];pinch=null}
+window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+vp.addEventListener("wheel",function(e){e.preventDefault();var r=vp.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$("#zi").onclick=function(e){e.stopPropagation();var r=vp.getBoundingClientRect();zoomAt(1.5,r.width/2,r.height/2,true)};
+$("#zo").onclick=function(e){e.stopPropagation();var r=vp.getBoundingClientRect();zoomAt(1/1.5,r.width/2,r.height/2,true)};
+$("#zi").addEventListener("pointerdown",function(e){e.stopPropagation()});
+$("#zo").addEventListener("pointerdown",function(e){e.stopPropagation()});
+
+/* ---------- repères sur la carte ---------- */
+function buildPins(){
+ var h="";
+ IS.forEach(function(s){
+  if(s.n===18)return;var l=chestsOf(s.n);
+  var cx=l.reduce(function(a,c){return a+c.x},0)/l.length,cy=l.reduce(function(a,c){return a+c.y},0)/l.length;
+  h+='<button class="lab" data-i="'+s.n+'" style="left:'+cx+'%;top:'+cy+'%">'+s.n+" · "+s.nm+"</button>";
+ });
+ P.forEach(function(c){if(c.x==null)return;
+  h+='<button class="pin" data-c="'+c.id+'" data-i="'+c.i+'" style="--c:'+isl(c.i).c+';left:'+c.x+'%;top:'+c.y+'%" aria-label="Coffre '+c.id+'"><svg viewBox="0 0 24 22"><path d="M2 9a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6z" fill="#fff"/><rect x="2" y="10" width="20" height="10" rx="2" fill="#fff" opacity=".85"/><rect x="10" y="8" width="4" height="6" rx="1" fill="#e0a21c"/></svg><span class="n">'+c.id+"</span></button>"});
+ inner.insertAdjacentHTML("beforeend",h);refreshPins()}
+var hideOpen=false;
+function refreshPins(){
+ document.querySelectorAll(".pin").forEach(function(p){var id=+p.dataset.c,o=!!S.open[id];
+  p.classList.toggle("ok",o);p.classList.toggle("hid",hideOpen&&o);p.classList.toggle("sel",cur&&cur.c===id);p.querySelector(".n").textContent=o?"✓":id});
+ var n=Object.keys(S.open).filter(function(k){return S.open[k]}).length;
+ $("#prog").textContent=n+" / 57 coffres ouverts"}
+vp.addEventListener("click",function(e){if(moved>6)return;
+ var t=e.target.closest(".pin,.lab");if(!t)return;
+ if(t.classList.contains("pin")){var c=+t.dataset.c;show(+t.dataset.i,"c",c);var q=P.filter(function(x){return x.id===c})[0];focusOn(q.x,q.y)}
+ else{show(+t.dataset.i,"c",null)}});
+$("#b-lab").onclick=function(){this.classList.toggle("on");vp.classList.toggle("nolab",!this.classList.contains("on"))};
+$("#b-hide").onclick=function(){hideOpen=!hideOpen;this.classList.toggle("on",hideOpen);refreshPins()};
+$("#b-fit").onclick=function(){fit(true)};
+$("#b-tow").onclick=function(){show(18,"c",null)};
+
+/* ---------- panneau ---------- */
+var cur=null;
+function show(n,tab,c){
+ var l=chestsOf(n);
+ if(tab==="c"&&!c&&l.length){c=(l.filter(function(x){return !S.open[x.id]})[0]||l[0]).id}
+ cur={n:n,tab:tab,c:c};draw()}
+function draw(){
+ var p=$("#panel");
+ if(!cur){p.classList.remove("on");p.innerHTML='<p class="mut" style="margin:0"><b>Touche un coffre ou le nom d\'une île</b> sur la carte. Tu verras le chemin d\'accès, le butin de l\'île et quoi équiper. Pince ou molette pour zoomer, glisse pour déplacer.</p>';refreshPins();return}
+ var s=isl(cur.n);p.classList.add("on");p.style.setProperty("--c",s.c);
+ var h='<div class="ph"><div><h2 style="font-size:18px;margin:0">'+(s.n===18?"Tour des Boss":"Île "+s.n+" – "+s.nm)+'</h2><div class="mut">'+opened(s.n)+"/"+chestsOf(s.n).length+" coffres ouverts</div></div>"+'<button class="x" id="cl" aria-label="Fermer">✕</button></div>';
+ h+='<p class="mut" style="margin:6px 0 0">'+s.note+(s.tg?" "+s.tg:"")+"</p>";
+ h+='<div class="sub"><button data-t="c" class="'+(cur.tab==="c"?"on":"")+'">Coffres</button><button data-t="l" class="'+(cur.tab==="l"?"on":"")+'">Butin</button><button data-t="b" class="'+(cur.tab==="b"?"on":"")+'">Quoi équiper</button></div>';
+ if(cur.tab==="c"){
+  var l=chestsOf(s.n),c=l.filter(function(x){return x.id===cur.c})[0]||l[0];
+  h+='<div class="chips">'+l.map(function(x){return '<button class="chip'+(S.open[x.id]?" ok":"")+(x.id===c.id?" sel":"")+'" data-k="'+x.id+'">#'+x.id+"</button>"}).join("")+"</div>";
+  h+='<div class="det"><svg viewBox="0 0 330 86" role="img" aria-label="Trajet vers le coffre"><defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="'+s.c+'"/></marker></defs><circle cx="30" cy="38" r="14" fill="'+s.c+'"/><text x="30" y="44" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">➜</text><text x="30" y="74" text-anchor="middle" font-size="12" fill="currentColor">Entrée</text><path d="M48,38 C110,8 170,68 250,38" stroke="'+s.c+'" stroke-width="4" fill="none" stroke-dasharray="8 6" marker-end="url(#ar)"/><rect x="262" y="20" width="48" height="36" rx="7" fill="'+(S.open[c.id]?"#2f8f4e":"#c98a1c")+'"/><rect x="262" y="32" width="48" height="6" fill="#0003"/><text x="286" y="74" text-anchor="middle" font-size="12" fill="currentColor" font-weight="700">Coffre #'+c.id+"</text></svg>";
+  h+="<p><b>📍 Où :</b> "+c.lieu+"</p><p><b>➜ Comment :</b> "+c.acces+"</p><p style=\"margin-bottom:0\"><b>🎁 Récompense :</b><br>"+rewChips(c.rec)+"</p></div>";
+  var vt=c.id>54?CH3[c.id]:CHAP[c.i];
+  if(vt!=null)h+='<a class="vid" target="_blank" rel="noopener" href="'+vurl(vt)+'">▶ Voir ce coffre en vidéo <small style="font-weight:400;opacity:.9">(S3M4RiL, ouvre YouTube)</small></a>';
+  if(s.h)h+='<p class="mut" style="margin:6px 0 0"><b>Indices de joueurs (à vérifier) :</b> '+s.h+"</p>";
+  h+='<button class="big'+(S.open[c.id]?" ok":"")+'" data-o="'+c.id+'">'+(S.open[c.id]?"✔ Ouvert (toucher pour annuler)":"Marquer comme ouvert")+"</button>";
+ }else if(cur.tab==="l"){
+  if(s.w&&s.w.length){h+='<div class="sec">⚔️ Armes qui tombent</div>'+s.w.map(function(w){var c=RAR[w[1]][1];return '<div class="it" style="--rc:'+c+'"><span class="e">'+TI[w[2]]+'</span><div><b>'+w[0]+'</b><small>'+TY[w[2]].nm+" · "+RAR[w[1]][0]+' <span class="st">'+stars(w[1])+"</span></small></div></div>"}).join("")}
+  else{h+='<div class="sec">⚔️ Armes qui tombent</div><p class="mut" style="margin:2px 0">Aucune arme listée sur cette île.</p>'}
+  if(s.o){var li=lootItems(s.o);h+='<div class="sec">🛡️ Armures, boucliers et objets</div>'+(li||'<p class="mut">'+s.o+"</p>")}
+  if(s.e)h+='<div class="sec">👹 Ennemis</div><p style="margin:2px 0">'+s.e+"</p>";
+  if(s.b)h+='<div class="sec">👑 Boss</div><p style="margin:2px 0">'+s.b+"</p>";
+  h+='<p class="mut">Valeurs de base (jeu 2.1.3). Les sites ne disent pas quel ennemi lâche quel objet.</p>';
+ }else{
+  var d=D[s.n];
+  if(s.n===18){
+   h+='<p class="mut" style="margin:0 0 4px">Les Titans n\'ont <b>aucune faiblesse</b> : tous les types de dégâts valent pareil. Équipe la défense du type qu\'ils infligent.</p>';
+   h+=TIT.map(function(t){return '<div class="it" style="--rc:'+TC[t.h]+'"><span class="e">'+TI[t.h]+'</span><div><b>'+t.n+'</b><small>Frappe en '+TY[t.h].nm.toLowerCase()+" → "+TY[t.h].def+". "+t.d+"</small></div></div>"}).join("")}
+  else if(d){
+   var att=d.wk||(d.gate&&d.gate!=="ALL"?d.gate:"P");
+   h+='<div class="sec">👹 Les ennemis frappent en</div><div>'+d.hit.map(function(k){return tyChip(k)}).join("")+'</div><p class="mut" style="margin:2px 0">'+d.m+"</p>";
+   h+='<div class="sec">😨 Ils craignent</div><div>'+(d.wk?tyChip(d.wk,"Faible au "):'<span class="ic">Faiblesse non publiée</span>')+"</div>";
+   h+='<div class="res"><div><b>⚔️ Attaque</b><br>'+tyChip(att)+'<br><span class="mut">'+TY[att].arme+'</span><br><span class="mut">Ex. : '+TY[att].ex+'</span></div><div><b>🛡️ Défense</b><br>'+d.hit.map(function(k,i){return tyChip(k,i?"puis ":"")}).join("")+'<br><span class="mut">Monte la '+TY[d.hit[0]].def+(d.hit[1]?" puis la "+TY[d.hit[1]].def:"")+"</span></div></div>";
+   if(d.gate)h+='<div class="sec">🚪 Gardien de l\'île</div><div>'+(d.gate==="ALL"?'<span class="ic">Aucune faiblesse</span>':tyChip(d.gate,"Meilleur : "))+"</div>";
+   if(d.n)h+='<p style="margin:6px 0 0">'+d.n+"</p>";
+   h+='<p class="mut" style="margin:8px 0 0">Source : bestiaire et pages d\'îles de butcherhero.net. Les faiblesses sont des règles de famille (squelettes, zombies, vampires…) non vérifiées en jeu.</p>'}
+ }
+ p.innerHTML=h;refreshPins()}
+
+document.addEventListener("click",function(e){
+ var t=e.target.closest("button");if(!t)return;
+ if(t.parentNode&&t.parentNode.id==="tabs"&&t.dataset.v){
+  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b===t)});
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+t.dataset.v)});
+  if(t.dataset.v==="map")setTimeout(function(){fit()},30);return}
+ if(t.id==="info"){showInfo();return}
+ if(t.id==="mclose"){$("#modal").style.display="none";return}
+ if(t.id==="cl"){cur=null;draw();return}
+ if(t.dataset.t&&$("#panel").contains(t)){cur.tab=t.dataset.t;draw();return}
+ if(t.dataset.k&&$("#panel").contains(t)){cur.c=+t.dataset.k;draw();var q=P.filter(function(x){return x.id===cur.c})[0];if(q&&q.x!=null)focusOn(q.x,q.y);return}
+ if(t.dataset.o){var id=+t.dataset.o;S.open[id]=!S.open[id];save();draw();return}
+});
+document.addEventListener("change",function(e){
+ if(e.target.id==="sd"||e.target.id==="sw"){
+  var v=S.isle[cur.n]||{d:"",w:""};
+  if(e.target.id==="sd")v.d=e.target.value;else v.w=e.target.value;
+  S.isle[cur.n]=v;save();draw()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("#modal").style.display="none"}});
+$("#modal").addEventListener("click",function(e){if(e.target.id==="modal")this.style.display="none"});
+function showInfo(){
+ $("#mbox").innerHTML='<div class="ph"><h2 style="font-size:18px;margin:0">À savoir</h2><button class="x" id="mclose">✕</button></div><ul><li>La carte et les positions des 54 coffres des îles viennent de butcherhero.net. Les 3 coffres de la Tour des Boss ne sont pas sur la carte du monde.</li><li>Les descriptions du trajet viennent de butcher-hero.com, traduites, et rapprochées de chaque coffre par sa récompense. Les numéros varient selon les sites : fie-toi à l\'île et à l\'emplacement.</li><li>Il n\'y a pas de flèche d\'entrée tracée sur la carte : aucun site ne publie ces points. Le schéma ➜ est un repère, pas à l\'échelle.</li><li>Butin par île : butcherheroatlas.com (jeu 2.1.3).</li><li>Types de dégâts et faiblesses : bestiaire de butcherhero.net (règles de famille, non vérifiées en jeu). Là où rien n\'est publié, c\'est écrit.</li><li>Vidéo des 57 coffres : S3M4RiL sur YouTube, liée par repères horaires depuis butcherhero.net. Aucun autre lien vidéo sur les deux sites.</li><li>Les zones VIP des îles 3 et 6 ne sont pas placées sur la carte (positions inconnues).</li><li>Ta progression reste sur cet appareil.</li></ul>';
+ $("#modal").style.display="flex"}
+
+function renderW(){
+ var Wp={T:[["Void Ripper","Légendaire"],["Titan's Fury","Mythique"],["Flame Cutter","Épique"],["Chaos Reaver","Rare"],["Bat Cleaver","Peu commune"],["Steel Splitter","Commune"]],
+ P:[["Abyss Talon","Légendaire"],["Phantom Fang","Mythique"],["Ember Fang","Épique"],["Phantom Edge","Rare"],["Venom Shard","Peu commune"],["Savage Fang","Commune"]],
+ C:[["Mystic Mallet","Légendaire"],["Crimson Thunder","Mythique"],["Titan Hammer","Épique"],["Arcane Maul","Rare"],["Toxic Hammer","Peu commune"],["Stone Breaker","Commune"]]};
+ var RC={"Commune":["#7a7a7a",1],"Peu commune":["#2f8f4e",2],"Rare":["#2b6cb0",3],"Épique":["#7a3fd0",4],"Légendaire":["#c2610c",5],"Mythique":["#c0207a",6]};
+ var out=Object.keys(TY).map(function(k){
+  var rows=Wp[k].map(function(w){var r=RC[w[1]];
+   return '<div class="it" style="--rc:'+r[0]+'"><span class="e">'+TI[k]+'</span><div><b>'+w[0]+'</b><small>'+w[1]+' <span class="st">'+"★".repeat(r[1])+"</span></small></div></div>"}).join("");
+  return '<div class="card" style="border-top:6px solid '+TC[k]+'"><h2>'+TI[k]+" "+TY[k].nm+'</h2><p class="mut" style="margin:0 0 4px"><b>Attaque :</b> '+TY[k].arme+"<br><b>Défense associée :</b> "+TY[k].def+"</p>"+rows+"</div>"}).join("");
+ $("#w3").innerHTML=out+'<div class="card" style="grid-column:1/-1"><b>Où les trouver :</b> touche une île sur la carte, onglet « Butin ». Les Mythiques viennent des événements. Les rangs peuvent changer à chaque mise à jour.</div>'}
+function renderEv(){
+ $("#evl").innerHTML=EV.map(function(e){return '<div class="it" style="--rc:#b8431f"><span class="e">'+e.ic+'</span><div><b>'+e.n+'</b><small>'+e.d+'<br><b>Conseil :</b> '+e.tip+"</small></div></div>"}).join("");
+ $("#titl").innerHTML=TIT.map(function(t){return '<div class="it" style="--rc:'+TC[t.h]+'"><span class="e">'+TI[t.h]+'</span><div><b>'+t.n+'</b><small>Frappe en '+TY[t.h].nm.toLowerCase()+" · défense "+TY[t.h].nm.toLowerCase()+". "+t.d+"</small></div></div>"}).join("")}
+buildPins();renderW();renderEv();draw();
+window.addEventListener("resize",function(){fit()});
+fit();
+</script>
+</body>
+</html>
