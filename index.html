@@ -61,7 +61,7 @@ a.vid:hover{filter:brightness(1.1)}
 .bar2 button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-weight:600}
 .bar2 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .prog{margin-left:auto;font-weight:700}
-#vp{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#2a6f5a;height:calc(100dvh - 150px);min-height:380px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#vp{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#10304f;height:calc(100dvh - 150px);min-height:380px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #vp:active{cursor:grabbing}
 #inner{position:absolute;left:0;top:0;width:1024px;height:1400px;transform-origin:0 0}
 #inner.anim{transition:transform .35s ease}
@@ -100,8 +100,28 @@ select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);bac
 .big.ok{background:var(--ok)}
 .wp{display:inline-block;margin:2px 3px 2px 0;padding:3px 8px;border-radius:8px;font-size:12.5px;font-weight:700;color:#fff}
 @media(max-width:480px){.res,.sel2{grid-template-columns:1fr}}
+.isl{position:absolute;left:0;top:0;width:1024px;height:1400px;z-index:1;pointer-events:none}
+.isl path{fill:transparent;stroke:transparent;stroke-width:5;stroke-linejoin:round;fill-rule:evenodd;pointer-events:visiblePainted;cursor:pointer;transition:fill .2s}
+.isl path:hover{fill:#ffffff22}
+.isl path.lock{fill:#060a1652}
+.isl path.sel{stroke:#ffe14a;filter:drop-shadow(0 0 6px #ffe14a)}
+.pin.lk{opacity:.75}
+@media(max-width:600px){.bar2{gap:4px}.bar2 button,.bar2 a.vid{font-size:12.5px;padding:5px 7px!important}h1{font-size:15px}.tabs{gap:4px}.tabs button{padding:5px 9px;font-size:13px}#vp{height:calc(100dvh - 165px)}}
+.lab{text-shadow:0 1px 2px #000;border:1px solid #fff6!important;box-shadow:0 3px 6px #0008;cursor:pointer}
+.lab.boss{background:#8a6400e6}
+.far .lab .t{display:none}
+.gate{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0}
+.gate button,.bl button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 6px;font-weight:700;font-size:13px}
+.gate button.on,.bl button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.gate button.king.on{background:#a87900;border-color:#a87900}
+.opens{margin-top:6px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.opens .chip{margin-top:4px}
+.bl{display:grid;grid-template-columns:1fr auto auto;gap:5px;align-items:center;margin-top:8px}
+.bl button{padding:5px 8px}
+@media(min-width:800px){#mbox.wide{max-width:900px!important;width:100%}.wide .bl{grid-template-columns:1fr auto auto 1fr auto auto}}
 </style>
 <div class="bar2">
+<button id="b-gate">🚧 Mes barrières et boss</button>
 <button id="b-lab" class="on">🏝️ Noms des îles</button>
 <button id="b-hide">Cacher les ouverts</button>
 <button id="b-tow">🏰 Tour des Boss (3)</button>
@@ -111,7 +131,7 @@ select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);bac
 </div>
 <div class="mapgrid">
 <div style="position:relative">
-<div id="vp"><div id="inner"><img src="world.webp" alt="Carte du monde de Butcher Hero" width="1024" height="1400"></div>
+<div id="vp"><div id="inner"><img src="world2.webp" alt="Carte du monde de Butcher Hero" width="1024" height="1400"></div>
 <div class="zoomb"><button id="zi" aria-label="Zoom avant">+</button><button id="zo" aria-label="Zoom arrière">−</button></div></div>
 </div>
 <div class="panel" id="panel"></div>
@@ -140,32 +160,32 @@ li{margin:2px 0}
 <div class="d2">
 <div class="card"><h2>Ta routine du jour</h2>
 <ol>
-<li>Récupère codes, Soul Pass (3 tickets + 1 âme Légendaire) et récompenses gratuites.</li>
+<li>Récupère codes, Pass des âmes (3 tickets + 1 âme Légendaire) et récompenses gratuites.</li>
 <li>Vide chaque île jusqu'au dernier ennemi qui réapparaît : médaille d'île (+10 % dégâts et défense sur l'île par niveau, jusqu'à +50 %).</li>
-<li>Dépense tous les tickets Boss Tower (rechargés chaque jour). Un raid rejoue un étage déjà battu, sans âme.</li>
+<li>Dépense tous les tickets de la Tour des Boss (rechargés chaque jour). Un raid rejoue un étage déjà battu, sans âme.</li>
 <li>Ouvre le panneau d'événement : boss, ligue, perk, minuteur.</li>
 <li>Dépense tes âmes dans l'Arbre des Âmes (nœuds de farm d'abord).</li>
 </ol>
 <p class="mut">Aucun horaire d'événement quotidien ou hebdomadaire n'est publié par les sites : regarde le minuteur dans le jeu.</p></div>
-<div class="card"><h2>Événement Boss Hunt / Crystal Event</h2>
+<div class="card"><h2>Événement Chasse aux boss / Cristal</h2>
 <ul>
 <li>Difficultés Facile, Moyen, Difficile. Ligues Bronze, Argent, Or, Platine, Diamant : 15 boss vaincus pour monter.</li>
-<li>Un perk aléatoire à chaque début (ex. Iron Skin : +200 % d'armure mais −75 % de soins reçus). Adapte ton équipement au perk.</li>
+<li>Un perk aléatoire à chaque début (ex. Peau de fer (Iron Skin) : +200 % d'armure mais −75 % de soins reçus). Adapte ton équipement au perk.</li>
 <li>Équipe la <b>Crystal Jar</b> pendant les golems de cristal ; Gem Ring pour les gemmes ; Star Compass si la zone donne beaucoup de stats.</li>
 <li>Les 4 boss d'événement sont détaillés dans la carte « Boss d'événement » ci-dessous.</li>
 <li>Armes Mythiques d'événement : Titan's Fury (tranchant), Phantom Fang (perforant), Crimson Thunder (contondant).</li>
 </ul></div>
 <div class="card" style="grid-column:1/-1"><h2>👹 Boss d'événement (Chasse aux boss)</h2><p class="mut" style="margin:0 0 4px"><b>Ce qu'ils craignent :</b> aucun site ne publie de faiblesse ni de type de dégâts pour ces 4 boss. Ils n'ont pas de faiblesse connue : joue ton meilleur type d'attaque et une défense équilibrée, puis suis la tactique de chacun.</p><div id="evl"></div></div>
-<div class="card" style="grid-column:1/-1"><h2>🏰 Boss Tower : les 6 Titans</h2>
-<div id="titl"></div><p class="mut" style="margin:0 0 4px">Aucune faiblesse : tous les types d'arme valent pareil. Monte la défense du type qu'il inflige, et choisis des objets dont la capacité colle au Titan. Chaque 10e étage est « Empowered » (âme Divine). Un « boss affaibli du jour » change chaque jour.</p>
+<div class="card" style="grid-column:1/-1"><h2>🏰 Tour des Boss : les 6 Titans</h2>
+<div id="titl"></div><p class="mut" style="margin:0 0 4px">Aucune faiblesse : tous les types d'arme valent pareil. Monte la défense du type qu'il inflige, et choisis des objets dont la capacité colle au Titan. Chaque 10e étage est « renforcé » (âme Divine). Un « boss affaibli du jour » change chaque jour.</p>
 <table>
 <tr><th>Titan</th><th>Ce qu'il fait</th><th>Quoi jouer</th></tr>
-<tr><td>Slime King</td><td>Se divise en 2 à sa mort (2 fois max)</td><td>Dagues perforantes, marques, vol de vie</td></tr>
-<tr><td>Primal Lava Crab</td><td>Gagne une charge par coup, explose à 10</td><td>Foudre / Choc pour retirer les charges ; régénération</td></tr>
+<tr><td>Roi Slime<br><small class="mut">Slime King</small></td><td>Se divise en 2 à sa mort (2 fois max)</td><td>Dagues perforantes, marques, vol de vie</td></tr>
+<tr><td>Crabe de lave primitif<br><small class="mut">Primal Lava Crab</small></td><td>Gagne une charge par coup, explose à 10</td><td>Foudre / Choc pour retirer les charges ; régénération</td></tr>
 <tr><td>Vikings</td><td>Chaque mort booste les alliés ; le dernier revient en fantôme</td><td>Armes de Rage ; vie max</td></tr>
-<tr><td>Demonic Berserker</td><td>Gagne de la Rage chaque seconde</td><td>Kits de Rage, contrôle de sa Rage</td></tr>
-<tr><td>Vampire King</td><td>Invoque 4 acolytes toutes les 8 s qui le soignent</td><td>Foudre sur tous les acolytes ; tue les ajouts avant leur sacrifice</td></tr>
-<tr><td>The Lich</td><td>N'attaque pas, invoque un squelette toutes les 1,4 s</td><td>Anti-squelettes, marques, critiques</td></tr>
+<tr><td>Berserker démoniaque<br><small class="mut">Demonic Berserker</small></td><td>Gagne de la Rage chaque seconde</td><td>Kits de Rage, contrôle de sa Rage</td></tr>
+<tr><td>Roi vampire<br><small class="mut">Vampire King</small></td><td>Invoque 4 acolytes toutes les 8 s qui le soignent</td><td>Foudre sur tous les acolytes ; tue les ajouts avant leur sacrifice</td></tr>
+<tr><td>La Liche<br><small class="mut">The Lich</small></td><td>N'attaque pas, invoque un squelette toutes les 1,4 s</td><td>Anti-squelettes, marques, critiques</td></tr>
 </table></div>
 </div>
 </section>
@@ -176,24 +196,24 @@ li{margin:2px 0}
 <table>
 <tr><th>VIP</th><th>Débloque</th></tr>
 <tr><td>1</td><td>Coffre quotidien</td></tr>
-<tr><td>2</td><td><b>Nouvelle zone sur l'île 3</b> (Crystal Tundra) ; coffre quotidien +25 %</td></tr>
+<tr><td>2</td><td><b>Nouvelle zone sur l'île 3</b> (Toundra de cristal) ; coffre quotidien +25 %</td></tr>
 <tr><td>3</td><td>Auto-farm, cashback quotidien 10 %</td></tr>
 <tr><td>4</td><td><b>5e emplacement d'arme</b></td></tr>
 <tr><td>5</td><td>Cashback quotidien 15 % ; Multicast x3</td></tr>
-<tr><td>6</td><td><b>Nouvelle zone sur l'île 6</b> (Candyland)</td></tr>
+<tr><td>6</td><td><b>Nouvelle zone sur l'île 6</b> (Pays des bonbons)</td></tr>
 </table>
 <p class="mut">Les îles 3 et 6 comptent chacune 5 groupes d'ennemis réservés au VIP. Aucun site ne les place sur la carte.</p></div>
 <div class="card"><h2>Emplacements d'armes et quêtes de mine</h2>
 <ul>
 <li>Emplacement 2 : porte précoce ou boss au marteau de l'île 1.</li>
-<li>Emplacement 3 : chaîne « Tunnel Treasure » (vers l'île 3).</li>
-<li>Emplacement 4 : chaîne « Pick Hunt ».</li>
+<li>Emplacement 3 : chaîne « Trésor du tunnel » (vers l'île 3).</li>
+<li>Emplacement 4 : chaîne « Chasse à la pioche ».</li>
 <li>Forgeron : histoire de la mine et récupération du marteau.</li>
 </ul>
-<p style="margin:8px 0 2px"><b>7 chaînes, dans l'ordre :</b> 1 Prologue (potion anti-pierre) · 2 Tunnel Treasure (dynamite d'un ennemi champignon) · 3 Cave Expedition (jetons d'équipement) · 4 Lamp of the Depths (boss nain) · 5 Pick Hunt (chef orc) · 6 Crystal in the Cart (le plus grand golem de cristal) · 7 The Mask's Guard (le plus gros chien de métal). Livre au hub de quêtes quand « Ready to deliver » s'affiche.</p></div>
+<p style="margin:8px 0 2px"><b>7 chaînes, dans l'ordre :</b> 1 Prologue (potion anti-pierre) · 2 Trésor du tunnel (dynamite d'un ennemi champignon) · 3 Expédition dans la grotte (jetons d'équipement) · 4 Lampe des profondeurs (boss nain) · 5 Chasse à la pioche (chef orc) · 6 Cristal dans le chariot (le plus grand golem de cristal) · 7 Le gardien du masque (le plus gros chien de métal). Livre au hub de quêtes quand « Ready to deliver » s'affiche.</p></div>
 <div class="card" style="grid-column:1/-1"><h2>Le Dragon légendaire</h2>
 <ul>
-<li>Le premier, celui qui compte pour l'amulette et l'Arbre des Âmes, est sur <b>l'île 1 (Meadowlands)</b>, près du portail des Titans et de la mare de soin verte.</li>
+<li>Le premier, celui qui compte pour l'amulette et l'Arbre des Âmes, est sur <b>l'île 1 (Les Prairies)</b>, près du portail des Titans et de la mare de soin verte.</li>
 <li>Selon les joueurs, d'autres dragons : îles 6, 7, 8, 10, 11, 12 et deux sur chacune des îles 15, 16, 17 (respawn ~4 h puis ~6 h, non officiel).</li>
 <li>Conseil joueurs : gros marteaux à coup unique, régénération en place, tue d'abord les sbires, garde les arbres pour le vol de vie, boucle « frappe puis recule vers la mare verte ».</li>
 </ul></div>
@@ -207,23 +227,23 @@ li{margin:2px 0}
 
 <script>
 var IS=[
-{n:1,nm:"Meadowlands",c:"#4c9a2a",tg:"Dragon ici : près du portail des Titans et de la mare verte.",note:"Île tutoriel. Mare de soin verte et portail des Titans. Le boss au marteau ouvre la suite (emplacement d'arme 2).",w:[["Steel Splitter",0,"T"],["Savage Fang",0,"P"],["Bat Cleaver",1,"T"]],o:"",e:"PV 41 à 4 306 · dégâts 4 à 170",b:"Boss élite : 4 306 PV, 170 dégâts"},
-{n:2,nm:"Dusty Gulch",c:"#c4552b",note:"Deuxième biome, après la première porte.",w:[["Venom Shard",1,"P"],["Toxic Hammer",1,"C"],["Phantom Edge",2,"P"]],o:"",e:"PV 13 à 27 737 · dégâts 10 à 1 300",b:"Boss élite : 18 796 PV, 1 300 dégâts"},
-{n:3,nm:"Crystal Tundra",c:"#3aa6c9",note:"5 groupes d'ennemis réservés au VIP 2. Les quêtes de mine avancent ici.",w:[["Stone Breaker",0,"C"],["Arcane Maul",2,"C"],["Chaos Reaver",2,"T"]],o:"",e:"PV 1 164 à 37 923 · dégâts 20 à 1 250",b:"Boss élite : 11 519 PV, 1 030 dégâts"},
-{n:4,nm:"Desert Mines",c:"#d49a2a",note:"Quêtes de mine et accès à la forge.",w:[["Ember Fang",3,"P"],["Titan Hammer",3,"C"],["Flame Cutter",3,"T"]],o:"",e:"PV 1 182 à 296 565 · dégâts 280 à 10 000",b:"Boss élite : 32 498 PV, 6 050 dégâts. Rencontre unique : 296 565 PV, 3 140 dégâts"},
-{n:5,nm:"Sun Isles",c:"#2f9e8f",note:"Pas de boss élite, mais une rencontre unique.",w:[],o:"Iron block, Oak round (communs)",e:"PV 18 639 à 452 259 · dégâts 790 à 11 660",b:"Rencontre unique : 270 000 PV, 10 800 dégâts"},
-{n:6,nm:"Candyland",c:"#d9559a",tg:"Dragon signalé par des joueurs.",note:"5 groupes d'ennemis réservés au VIP 6.",w:[["Abyss Talon",4,"P"]],o:"Wooden horns, Slime spawn (communs) ; Dragon spikes, Scarlet Shield (peu communs)",e:"PV 7 463 à 714 981 · dégâts 250 à 46 370",b:"Boss élite : 172 182 PV, 29 120 dégâts. Rencontre unique : 121 449 PV, 11 970 dégâts"},
-{n:7,nm:"Pirate Shores",c:"#2b6cb0",tg:"Dragon signalé par des joueurs.",note:"Le boss de l'île 12 ouvre une des deux portes de cette île.",w:[["Steel Splitter",0,"T"],["Mystic Mallet",4,"C"]],o:"Armures : Abyss maw (commun) ; Spiked dome, Steel guard, Iron studs (peu communs)",e:"PV 62 527 à 3 311 356 · dégâts 6 430 à 140 820",b:"Boss élite : 892 293 PV, 50 590 dégâts",h:"Un coffre sous la promenade : ouvre la porte vers l'île 13, traverse vers le sud, puis rampe sous la promenade."},
-{n:8,nm:"Shroomvale",c:"#8b5cf6",tg:"Dragon signalé par des joueurs.",note:"Entrées cachées près de l'arche et de la mine.",w:[["Stone Breaker",0,"C"],["Savage Fang",0,"P"],["Void Ripper",4,"T"]],o:"Stone Bind (commun), Stone disk (peu commun), Bronze crest, Demon horns, Eagle crest (rares)",e:"PV 31 150 à 7 071 775 · dégâts 30 300 à 336 200",b:"3 boss élites : de 1,2 M à 4,7 M PV",h:"Indices : sur le tuyau au nord des trois ponts ; sous la rampe, de droite à gauche ; sous la plateforme du boss ; un tuyau presque invisible descend vers la droite."},
-{n:9,nm:"Ember Isles",c:"#e0481f",note:"Bords de lave et salles annexes.",w:[["Venom Shard",1,"P"],["Toxic Hammer",1,"C"],["Bat Cleaver",1,"T"]],o:"Wooden horns, Oak round (communs) ; Ember core, Crimson fang (rares)",e:"PV 460 591 à 18 252 435 · dégâts 69 700 à 550 180",b:"Boss élite : 6 926 978 PV, 550 180 dégâts",h:"Indice : à droite du cristal de géode, sous les escaliers."},
-{n:10,nm:"Abandoned Polar Outpost",c:"#6aa7d8",tg:"Dragon signalé par des joueurs.",note:"Son boss ouvre Twisted Island.",w:[["Phantom Edge",2,"P"],["Chaos Reaver",2,"T"],["Arcane Maul",2,"C"],["Abyss Talon",4,"P"]],o:"Slime spawn, Abyss maw (communs) ; Golden spikes (rare)",e:"PV 2,4 M à 109 M · dégâts 221 990 à 802 610",b:"4 boss élites (de 6,5 M à 109 M PV)",h:"Indice : un des deux coffres cachés est derrière la cabane près des mineurs aux masques à gaz."},
-{n:11,nm:"Twisted Island",c:"#9a6bb0",tg:"Dragon signalé près du pont en bois.",note:"Chemins déformés, caméra lente.",w:[["Phantom Edge",2,"P"],["Ember Fang",3,"P"],["Mystic Mallet",4,"C"]],o:"Iron block, Stone Bind (communs)",e:"PV 1,7 M à 121 M · dégâts 198 530 à 1 591 440",b:"3 boss élites (de 21 M à 45 M PV)",h:"Indice : le quatrième coffre est sous terre, entrée près du cristal."},
-{n:12,nm:"Ancient Workshop",c:"#6b7c85",tg:"Dragon signalé par des joueurs.",note:"Salles de machines et couloirs latéraux. Son boss ouvre la porte vers l'île 13.",w:[["Arcane Maul",2,"C"],["Titan Hammer",3,"C"],["Void Ripper",4,"T"]],o:"Dragon Spikes, Scarlet Shield (peu communs) ; Graveeye Visor, Graveeye Aegis (épiques)",e:"PV 7,1 M à 296 M · dégâts 416 400 à 3 508 800",b:"3 boss élites (de 112 M à 179 M PV)",h:"Indice : les tuyaux près du mur est."},
-{n:13,nm:"Lost Ship",c:"#1f7a8c",note:"Un coffre est verrouillé derrière un boss.",w:[["Chaos Reaver",2,"T"],["Flame Cutter",3,"T"]],o:"Spiked dome, Iron studs (peu communs) ; Bronze crest (rare) ; Prismcore Drillmask, Prismcore Ward (épiques)",e:"PV 15 M à 655 M · dégâts 1,2 M à 7,7 M",b:"2 boss élites : 146 M et 390 M PV",h:"Indice : un coffre est à l'intérieur de la coquille d'escargot."},
-{n:14,nm:"Deity Village",c:"#c99a1c",note:"Milieu à fin de carte.",w:[],o:"Armures et boucliers : Steel guard, Stone disk (peu communs) ; Demon horns (rare) ; Sunwheel Crown, Sunwheel Deflector (épiques)",e:"PV 423 M à 3,3 Md · dégâts 3,4 M à 18,2 M",b:"3 boss élites (de 461 M à 808 M PV)",h:"Indice : descends les marches là où le bâtiment cache l'accès ; le coffre est dessous."},
-{n:15,nm:"Land of the Damned",c:"#6d3fa0",tg:"Deux dragons signalés par des joueurs.",note:"Aussi appelée Hundred Graves. Un coffre est protégé par un gardien (boss).",w:[],o:"Armures : Wooden horns, Stone Bind, Oak round (communs) ; Dragon spikes, Scarlet Shield (peu communs) ; Golden spikes, Crimson fang (rares) ; Graveeye Visor, Graveeye Aegis (épiques) ; Runekeeper Face, Runekeeper Bastion (légendaires)",e:"PV 54,6 M · dégâts 3,5 M à 36,2 M",b:"3 boss élites : 1,0 Md, 1,5 Md et 2,5 Md PV"},
-{n:16,nm:"Nightwood",c:"#4a3a8a",tg:"Deux dragons signalés par des joueurs.",note:"Un coffre est derrière un mur de cristal : brise-le avec une arme contondante. Accessible depuis l'île 17.",w:[],o:"Aucune arme. Armures : Slime spawn, Abyss maw (communs) ; Spiked dome, Iron studs (peu communs) ; Eagle crest, Ember core (rares) ; Prismcore Drillmask, Prismcore Ward (épiques) ; Cogsmith Mask, Cogsmith Plate (légendaires)",e:"PV 99 M à 9,3 Md · dégâts 8 M à 65,7 M",b:"2 boss élites : 1,1 Md et 1,8 Md PV"},
-{n:17,nm:"Vampire's Sanctum",c:"#a01c3c",tg:"Deux dragons signalés par des joueurs.",note:"Dernière île numérotée. Une porte encadrée sert d'indice pour un coffre.",w:[],o:"Iron block, Stone Bind (communs) ; Steel guard, Stone disk (peu communs) ; Sunwheel Crown, Sunwheel Deflector (épiques) ; Flare Shell, Flare Wing (légendaires)",e:"PV 401 M à 57,6 Md · dégâts 13 M à 280 M",b:"3 boss élites. Rencontre unique « Death » : 57,6 Md PV, 280 M dégâts",h:"Indice : un coffre côté nord-est du château."},
+{n:1,nm:"Les Prairies",en:"Meadowlands",c:"#4c9a2a",tg:"Dragon ici : près du portail des Titans et de la mare verte.",note:"Île tutoriel. Mare de soin verte et portail des Titans. Le boss au marteau ouvre la suite (emplacement d'arme 2).",w:[["Steel Splitter",0,"T"],["Savage Fang",0,"P"],["Bat Cleaver",1,"T"]],o:"",e:"PV 41 à 4 306 · dégâts 4 à 170",b:"Boss élite : 4 306 PV, 170 dégâts"},
+{n:2,nm:"Ravin poussiéreux",en:"Dusty Gulch",c:"#c4552b",note:"Deuxième biome, après la première porte.",w:[["Venom Shard",1,"P"],["Toxic Hammer",1,"C"],["Phantom Edge",2,"P"]],o:"",e:"PV 13 à 27 737 · dégâts 10 à 1 300",b:"Boss élite : 18 796 PV, 1 300 dégâts"},
+{n:3,nm:"Toundra de cristal",en:"Crystal Tundra",c:"#3aa6c9",note:"5 groupes d'ennemis réservés au VIP 2. Les quêtes de mine avancent ici.",w:[["Stone Breaker",0,"C"],["Arcane Maul",2,"C"],["Chaos Reaver",2,"T"]],o:"",e:"PV 1 164 à 37 923 · dégâts 20 à 1 250",b:"Boss élite : 11 519 PV, 1 030 dégâts"},
+{n:4,nm:"Mines du désert",en:"Desert Mines",c:"#d49a2a",note:"Quêtes de mine et accès à la forge.",w:[["Ember Fang",3,"P"],["Titan Hammer",3,"C"],["Flame Cutter",3,"T"]],o:"",e:"PV 1 182 à 296 565 · dégâts 280 à 10 000",b:"Boss élite : 32 498 PV, 6 050 dégâts. Rencontre unique : 296 565 PV, 3 140 dégâts"},
+{n:5,nm:"Îles du soleil",en:"Sun Isles",c:"#2f9e8f",note:"Pas de boss élite, mais une rencontre unique.",w:[],o:"Iron block, Oak round (communs)",e:"PV 18 639 à 452 259 · dégâts 790 à 11 660",b:"Rencontre unique : 270 000 PV, 10 800 dégâts"},
+{n:6,nm:"Pays des bonbons",en:"Candyland",c:"#d9559a",tg:"Dragon signalé par des joueurs.",note:"5 groupes d'ennemis réservés au VIP 6.",w:[["Abyss Talon",4,"P"]],o:"Wooden horns, Slime spawn (communs) ; Dragon spikes, Scarlet Shield (peu communs)",e:"PV 7 463 à 714 981 · dégâts 250 à 46 370",b:"Boss élite : 172 182 PV, 29 120 dégâts. Rencontre unique : 121 449 PV, 11 970 dégâts"},
+{n:7,nm:"Côte des pirates",en:"Pirate Shores",c:"#2b6cb0",tg:"Dragon signalé par des joueurs.",note:"Le boss de l'île 12 ouvre une des deux portes de cette île.",w:[["Steel Splitter",0,"T"],["Mystic Mallet",4,"C"]],o:"Armures : Abyss maw (commun) ; Spiked dome, Steel guard, Iron studs (peu communs)",e:"PV 62 527 à 3 311 356 · dégâts 6 430 à 140 820",b:"Boss élite : 892 293 PV, 50 590 dégâts",h:"Un coffre sous la promenade : ouvre la porte vers l'île 13, traverse vers le sud, puis rampe sous la promenade."},
+{n:8,nm:"Val des champignons",en:"Shroomvale",c:"#8b5cf6",tg:"Dragon signalé par des joueurs.",note:"Entrées cachées près de l'arche et de la mine.",w:[["Stone Breaker",0,"C"],["Savage Fang",0,"P"],["Void Ripper",4,"T"]],o:"Stone Bind (commun), Stone disk (peu commun), Bronze crest, Demon horns, Eagle crest (rares)",e:"PV 31 150 à 7 071 775 · dégâts 30 300 à 336 200",b:"3 boss élites : de 1,2 M à 4,7 M PV",h:"Indices : sur le tuyau au nord des trois ponts ; sous la rampe, de droite à gauche ; sous la plateforme du boss ; un tuyau presque invisible descend vers la droite."},
+{n:9,nm:"Îles de braise",en:"Ember Isles",c:"#e0481f",note:"Bords de lave et salles annexes.",w:[["Venom Shard",1,"P"],["Toxic Hammer",1,"C"],["Bat Cleaver",1,"T"]],o:"Wooden horns, Oak round (communs) ; Ember core, Crimson fang (rares)",e:"PV 460 591 à 18 252 435 · dégâts 69 700 à 550 180",b:"Boss élite : 6 926 978 PV, 550 180 dégâts",h:"Indice : à droite du cristal de géode, sous les escaliers."},
+{n:10,nm:"Avant-poste polaire",en:"Abandoned Polar Outpost",c:"#6aa7d8",tg:"Dragon signalé par des joueurs.",note:"Son boss ouvre l'Île tordue (île 11).",w:[["Phantom Edge",2,"P"],["Chaos Reaver",2,"T"],["Arcane Maul",2,"C"],["Abyss Talon",4,"P"]],o:"Slime spawn, Abyss maw (communs) ; Golden spikes (rare)",e:"PV 2,4 M à 109 M · dégâts 221 990 à 802 610",b:"4 boss élites (de 6,5 M à 109 M PV)",h:"Indice : un des deux coffres cachés est derrière la cabane près des mineurs aux masques à gaz."},
+{n:11,nm:"Île tordue",en:"Twisted Island",c:"#9a6bb0",tg:"Dragon signalé près du pont en bois.",note:"Chemins déformés, caméra lente.",w:[["Phantom Edge",2,"P"],["Ember Fang",3,"P"],["Mystic Mallet",4,"C"]],o:"Iron block, Stone Bind (communs)",e:"PV 1,7 M à 121 M · dégâts 198 530 à 1 591 440",b:"3 boss élites (de 21 M à 45 M PV)",h:"Indice : le quatrième coffre est sous terre, entrée près du cristal."},
+{n:12,nm:"Ancien atelier",en:"Ancient Workshop",c:"#6b7c85",tg:"Dragon signalé par des joueurs.",note:"Salles de machines et couloirs latéraux. Son boss ouvre la porte vers l'île 13.",w:[["Arcane Maul",2,"C"],["Titan Hammer",3,"C"],["Void Ripper",4,"T"]],o:"Dragon Spikes, Scarlet Shield (peu communs) ; Graveeye Visor, Graveeye Aegis (épiques)",e:"PV 7,1 M à 296 M · dégâts 416 400 à 3 508 800",b:"3 boss élites (de 112 M à 179 M PV)",h:"Indice : les tuyaux près du mur est."},
+{n:13,nm:"Navire perdu",en:"Lost Ship",c:"#1f7a8c",note:"Un coffre est verrouillé derrière un boss.",w:[["Chaos Reaver",2,"T"],["Flame Cutter",3,"T"]],o:"Spiked dome, Iron studs (peu communs) ; Bronze crest (rare) ; Prismcore Drillmask, Prismcore Ward (épiques)",e:"PV 15 M à 655 M · dégâts 1,2 M à 7,7 M",b:"2 boss élites : 146 M et 390 M PV",h:"Indice : un coffre est à l'intérieur de la coquille d'escargot."},
+{n:14,nm:"Village des dieux",en:"Deity Village",c:"#c99a1c",note:"Milieu à fin de carte.",w:[],o:"Armures et boucliers : Steel guard, Stone disk (peu communs) ; Demon horns (rare) ; Sunwheel Crown, Sunwheel Deflector (épiques)",e:"PV 423 M à 3,3 Md · dégâts 3,4 M à 18,2 M",b:"3 boss élites (de 461 M à 808 M PV)",h:"Indice : descends les marches là où le bâtiment cache l'accès ; le coffre est dessous."},
+{n:15,nm:"Terre des damnés",en:"Land of the Damned",c:"#6d3fa0",tg:"Deux dragons signalés par des joueurs.",note:"Aussi appelée les Cent Tombes. Un coffre est protégé par un gardien (boss).",w:[],o:"Armures : Wooden horns, Stone Bind, Oak round (communs) ; Dragon spikes, Scarlet Shield (peu communs) ; Golden spikes, Crimson fang (rares) ; Graveeye Visor, Graveeye Aegis (épiques) ; Runekeeper Face, Runekeeper Bastion (légendaires)",e:"PV 54,6 M · dégâts 3,5 M à 36,2 M",b:"3 boss élites : 1,0 Md, 1,5 Md et 2,5 Md PV"},
+{n:16,nm:"Bois nocturne",en:"Nightwood",c:"#4a3a8a",tg:"Deux dragons signalés par des joueurs.",note:"Un coffre est derrière un mur de cristal : brise-le avec une arme contondante. Accessible depuis l'île 17.",w:[],o:"Aucune arme. Armures : Slime spawn, Abyss maw (communs) ; Spiked dome, Iron studs (peu communs) ; Eagle crest, Ember core (rares) ; Prismcore Drillmask, Prismcore Ward (épiques) ; Cogsmith Mask, Cogsmith Plate (légendaires)",e:"PV 99 M à 9,3 Md · dégâts 8 M à 65,7 M",b:"2 boss élites : 1,1 Md et 1,8 Md PV"},
+{n:17,nm:"Sanctuaire vampire",en:"Vampire’s Sanctum",c:"#a01c3c",tg:"Deux dragons signalés par des joueurs.",note:"Dernière île numérotée. Une porte encadrée sert d'indice pour un coffre.",w:[],o:"Iron block, Stone Bind (communs) ; Steel guard, Stone disk (peu communs) ; Sunwheel Crown, Sunwheel Deflector (épiques) ; Flare Shell, Flare Wing (légendaires)",e:"PV 401 M à 57,6 Md · dégâts 13 M à 280 M",b:"3 boss élites. Rencontre unique « Death » : 57,6 Md PV, 280 M dégâts",h:"Indice : un coffre côté nord-est du château."},
 {n:18,nm:"Tour des Boss",c:"#0e7490",note:"3 coffres cachés dans les arènes des Titans. Il suffit de battre un des deux Titans de chaque paire. Ils ne sont pas sur la carte du monde. Accès rapportés par des joueurs, non vérifiés.",w:[],o:"",e:"",b:""}
 ];
 /* [numéro, île, x %, y %, lieu, accès, récompense] */
@@ -264,7 +284,7 @@ var P=[
 [34,12,79.73,8.3,"Au bout d'une fine poutre en bois qui part du bord enneigé et traverse l'écart sombre.","Marche sur la poutre.","Âmes ×1"],
 [35,13,22.31,43.19,"Sur une saillie rocheuse surmontée de vert, sous la grande racine rose au bord de l'eau.","Longe le bord de l'eau jusqu'à la saillie.","Santé +20 000, +1 %"],
 [36,13,13.25,46.1,"Près de la grande structure violette en forme de fleur, à côté du sentier herbeux et du pont en bois.","Suis le sentier herbeux.","Void Ripper (arme Légendaire), Âmes ×10"],
-[37,13,23.69,35.39,"Sur la jetée en bois où Pirate Shores rejoint Lost Ship, entre les caisses et les boîtes empilées.","La carte passe à Lost Ship quand tu entres.","Dégâts tranchants +1 000, +1 %"],
+[37,13,23.69,35.39,"Sur la jetée en bois où la Côte des pirates rejoint le Navire perdu, entre les caisses et les boîtes empilées.","La carte passe au Navire perdu quand tu entres.","Dégâts tranchants +1 000, +1 %"],
 [38,13,4.52,49.46,"Sur le petit rocher carré vert dans l'eau, à côté du pont brisé.","Rejoins le rocher depuis le pont brisé.","Défense contondante +2 000, +1 %"],
 [39,14,26.88,54.63,"Sous une arche de pierre, à côté de la passerelle en bois et du buisson vert rond.","Entre par l'ouverture sous l'arche.","Vol de vie +300, +1 %"],
 [40,14,22.59,65.15,"À côté d'un sapin, au bord de la falaise herbeuse, au-dessus du pont de pierre brisé.","Longe le bord de la falaise.","Dégâts perforants +1 000, +1 %"],
@@ -350,15 +370,20 @@ var EV=[
 {n:"Colosse pirate",ic:"🏴‍☠️",d:"0,5× dégâts. Renvoie une partie des dégâts : de 10 % à pleine vie jusqu'à 60 % juste avant de mourir.",tip:"Garde beaucoup de vie : le renvoi grimpe en fin de combat."}
 ];
 var TIT=[
-{n:"Slime King",h:"T",d:"Se divise en 2 à sa mort."},
-{n:"Primal Lava Crab",h:"P",d:"Gagne une charge par coup, explose à 10."},
+{n:"Roi Slime",h:"T",d:"Se divise en 2 à sa mort."},
+{n:"Crabe de lave primitif",h:"P",d:"Gagne une charge par coup, explose à 10."},
 {n:"Vikings",h:"C",d:"Chaque mort booste les alliés."},
-{n:"Demonic Berserker",h:"C",d:"Gagne de la Rage chaque seconde."},
-{n:"Vampire King",h:"P",d:"Invoque 4 acolytes toutes les 8 s."},
-{n:"The Lich",h:"T",d:"Invoque un squelette toutes les 1,4 s."}
+{n:"Berserker démoniaque",h:"C",d:"Gagne de la Rage chaque seconde."},
+{n:"Roi vampire",h:"P",d:"Invoque 4 acolytes toutes les 8 s."},
+{n:"La Liche",h:"T",d:"Invoque un squelette toutes les 1,4 s."}
 ];
+var GEO={"paths":{"1":"M515 736L510 736L498 730L489 722L483 720L478 716L476 711L476 681L480 678L484 673L474 655L448 631L450 625L444 619L440 609L440 599L448 585L448 558L442 540L440 517L444 509L456 500L462 498L471 490L491 482L502 482L509 486L539 484L570 494L576 500L578 507L584 517L578 524L576 531L576 544L578 561L574 575L563 576L556 586L550 599L546 615L538 632L540 639L547 646L554 648L567 650L582 663L582 665L570 668L536 668L532 672L532 679L528 683L528 703L530 711L536 721L515 736Z","2":"M330 662L325 662L310 653L310 636L306 630L299 630L291 632L288 627L290 615L298 608L298 604L302 600L302 596L298 571L295 568L285 566L280 554L286 539L293 536L300 536L306 527L306 524L303 520L289 516L284 512L284 504L280 500L277 500L272 506L270 503L270 485L272 480L268 474L270 472L280 476L288 476L292 472L294 464L300 459L298 456L302 447L304 432L306 429L306 426L320 416L331 410L336 410L347 420L360 418L384 420L400 418L408 423L408 443L410 453L410 463L414 471L414 478L420 487L422 495L433 506L444 510L440 517L440 523L442 540L448 558L448 585L440 599L440 609L444 619L450 625L450 630L406 644L380 644L377 646L357 646L340 654L330 662Z","3":"M645 522L637 522L629 518L618 518L613 520L608 520L585 516L578 507L572 496L539 484L509 486L502 482L491 482L471 490L465 496L447 508L435 508L426 500L420 487L414 478L414 471L412 467L410 453L408 443L408 427L406 420L409 418L415 416L422 410L424 400L433 400L439 408L448 408L453 412L457 414L471 410L474 405L470 401L468 385L474 380L476 376L479 378L484 376L484 373L480 366L488 353L496 346L514 348L520 344L526 344L528 339L536 334L540 321L551 316L556 318L556 336L552 364L556 369L556 380L561 382L593 370L609 370L614 360L621 354L640 356L650 344L667 330L708 326L725 314L726 319L715 328L704 334L698 332L688 334L684 342L660 354L652 362L646 366L642 372L640 397L644 405L644 413L640 424L640 432L638 439L640 453L642 457L638 461L638 466L643 472L654 481L654 499L656 506L660 511L655 518L645 522Z","4":"M722 666L709 666L704 660L698 662L689 658L681 646L665 648L660 655L652 660L634 660L628 664L620 656L622 639L606 619L606 595L604 591L597 584L577 580L572 577L578 561L576 544L578 526L585 516L608 520L613 520L618 518L629 518L637 522L645 522L655 518L666 504L695 508L709 500L720 498L736 502L739 500L745 504L765 506L774 512L800 510L804 513L800 520L802 542L789 556L777 562L770 567L770 569L775 576L793 580L798 584L800 591L808 596L810 601L826 614L824 616L809 616L802 606L796 602L793 604L784 612L782 623L750 644L744 650L741 660L729 654L726 657L728 663L722 666Z","5":"M367 906L361 906L352 902L346 877L338 870L328 866L311 866L303 864L294 868L284 878L274 898L270 888L270 881L268 879L268 872L282 860L284 852L290 846L297 850L324 848L327 850L344 852L346 848L342 839L354 827L354 824L350 817L350 810L358 801L345 786L340 786L334 788L324 781L322 778L326 775L322 771L318 762L318 756L322 752L322 748L314 736L314 731L304 724L306 718L296 706L298 702L309 694L324 690L330 696L332 702L340 708L340 718L338 724L328 732L328 736L334 744L338 740L347 740L352 742L361 738L364 735L362 731L362 725L364 721L364 715L368 710L373 710L382 704L395 698L400 700L407 698L417 700L426 712L435 708L438 710L445 706L446 699L440 694L430 694L425 692L413 674L407 676L399 676L389 684L384 684L374 690L367 690L364 688L357 692L358 690L352 685L352 677L349 674L345 674L337 682L321 680L310 682L304 680L300 661L290 651L290 634L292 633L292 651L299 658L302 655L298 651L298 641L304 636L306 632L298 630L306 630L310 636L310 653L325 662L330 662L340 654L357 646L399 646L432 636L440 632L451 632L472 653L484 673L482 676L476 681L476 711L482 719L478 723L482 739L478 746L469 746L462 740L454 721L452 718L446 718L434 725L432 742L424 752L424 755L436 766L452 752L461 756L467 756L474 761L474 773L468 780L462 798L454 808L440 812L433 806L426 808L422 806L421 810L411 814L403 812L400 816L398 825L390 834L382 834L380 832L379 836L377 834L374 837L376 845L382 853L376 862L372 871L372 897L367 906ZM414 801L418 794L416 788L420 780L426 774L424 768L414 760L410 760L404 764L398 760L390 764L383 758L377 758L368 750L363 752L360 755L362 761L362 767L356 778L365 788L370 790L387 780L403 788L406 799L409 802L414 801Z","6":"M675 978L654 970L646 964L616 960L590 948L583 948L578 952L549 952L534 934L527 932L519 926L515 926L506 914L494 912L494 901L490 894L492 884L490 866L475 852L466 848L470 842L485 848L489 846L492 841L486 834L490 827L479 818L476 818L469 824L460 816L462 809L460 800L468 780L474 773L474 761L466 754L471 746L478 746L480 743L482 732L478 723L481 720L489 722L498 730L510 736L515 736L535 722L544 722L553 730L572 736L585 742L591 744L595 742L606 748L612 748L623 758L630 748L642 752L649 752L665 762L692 760L697 758L707 760L714 758L717 760L725 760L731 766L740 768L748 775L750 792L760 803L760 807L764 825L762 829L764 833L764 846L767 848L778 850L772 889L768 911L750 932L744 932L740 937L739 940L734 940L706 956L690 956L686 961L680 974L675 978Z","7":"M138 566L134 564L128 554L123 548L118 548L109 558L106 553L106 549L102 543L108 537L110 532L128 518L128 515L122 508L124 504L129 506L136 500L145 508L152 516L157 516L164 508L160 501L164 485L160 482L147 482L143 478L136 478L132 482L130 479L134 467L132 462L126 458L117 466L114 466L112 461L116 458L113 456L109 458L106 455L108 448L114 450L118 446L113 442L101 448L90 435L95 432L100 436L103 436L106 431L106 426L94 411L94 405L114 392L117 392L121 396L124 393L124 389L116 380L116 374L113 372L106 370L102 366L98 350L92 343L90 336L96 327L110 312L125 306L136 296L146 292L153 294L168 306L173 306L188 296L198 296L204 302L207 302L223 294L228 294L237 298L241 302L251 304L262 308L281 322L288 332L290 343L294 351L297 354L307 356L310 358L312 362L312 376L314 378L322 380L326 382L341 378L349 378L354 383L356 392L348 404L340 406L336 410L331 410L320 416L306 426L306 429L304 432L302 447L298 456L300 459L294 464L292 472L288 476L281 476L270 472L268 474L272 480L270 485L270 503L272 506L277 500L280 500L284 504L284 512L289 516L304 522L302 525L304 527L304 532L300 536L288 538L284 541L282 549L278 556L255 554L248 562L245 562L242 551L240 548L235 548L230 552L232 558L228 564L217 564L216 562L216 549L213 546L201 546L191 536L180 538L178 536L178 525L181 524L183 526L186 523L186 515L183 512L162 530L165 534L167 532L170 533L166 541L151 556L138 566Z","8":"M406 420L400 418L384 420L362 418L347 420L338 412L340 406L350 401L356 390L349 378L341 378L326 382L324 380L330 374L330 369L326 365L326 352L322 348L313 348L308 343L310 324L302 316L306 294L312 285L314 279L321 274L370 270L378 261L382 250L382 243L380 239L383 236L391 234L399 228L407 228L412 232L418 232L422 228L434 224L446 230L454 240L476 238L480 234L486 234L494 246L503 244L506 246L508 252L500 259L502 266L506 270L520 276L524 280L528 282L530 285L521 294L512 288L490 292L480 290L478 293L478 299L469 306L462 304L460 307L460 311L464 316L472 318L486 316L495 312L505 316L515 316L519 320L534 318L538 322L540 328L536 334L528 339L526 344L520 344L514 348L496 346L488 353L478 367L484 371L484 376L479 378L476 376L474 380L468 385L470 401L474 405L471 410L457 414L453 412L448 408L439 408L433 400L424 400L422 410L415 416L409 418L406 420Z","9":"M804 512L800 510L774 512L765 506L724 498L709 500L695 508L666 504L659 510L654 494L654 481L650 476L644 474L638 466L638 461L642 457L640 453L638 435L640 432L640 424L644 413L644 405L640 397L642 372L644 368L663 352L684 342L688 334L698 332L704 334L715 328L726 319L726 315L734 308L749 312L752 310L761 310L768 304L787 302L791 302L797 308L806 296L808 284L812 276L816 265L819 262L865 266L876 260L890 254L897 254L902 258L904 261L902 264L904 266L921 266L928 268L952 288L968 308L992 330L1004 349L1008 360L1008 374L1004 390L1004 414L1008 431L1006 445L1002 446L999 444L995 444L991 446L979 460L970 444L958 436L942 434L934 430L924 430L917 426L910 426L904 431L904 436L899 442L885 448L875 448L855 470L846 476L840 488L840 504L838 506L804 512Z","10":"M881 904L869 902L860 892L847 888L844 886L842 874L854 850L844 841L844 837L837 830L823 834L806 828L801 830L798 827L800 820L795 818L788 826L788 843L778 850L767 848L764 846L764 833L762 829L764 825L760 803L750 792L748 775L740 768L736 766L733 768L725 760L718 760L714 758L707 760L697 758L692 760L665 762L649 752L642 752L634 748L630 748L623 758L612 748L606 748L595 742L591 744L585 742L572 736L555 730L546 722L537 722L532 717L528 703L528 683L532 679L532 672L536 668L570 668L582 665L582 663L567 650L554 648L547 646L540 639L538 634L546 615L552 593L563 576L572 576L577 580L597 584L604 591L606 595L606 616L614 630L620 636L620 656L628 664L634 660L652 660L659 656L665 648L681 646L689 658L698 662L704 660L709 666L722 666L728 663L726 657L729 654L741 660L744 650L780 624L782 621L784 612L796 602L802 606L809 616L813 616L825 616L830 612L854 612L883 624L894 634L901 646L903 644L908 646L904 652L924 666L930 683L934 688L947 688L950 690L956 704L958 715L964 727L964 733L962 736L944 747L940 764L922 762L916 770L903 770L900 772L902 779L908 793L908 803L905 806L893 810L890 814L890 819L886 823L888 827L886 829L890 832L901 836L908 842L910 847L910 856L913 858L927 858L928 859L928 864L924 868L917 868L914 874L914 880L920 886L922 893L919 896L915 896L910 890L905 890L881 904Z","11":"M919 662L906 653L908 646L903 644L901 646L894 634L883 624L854 612L830 612L827 614L813 604L808 596L800 591L798 584L793 580L775 576L770 569L770 567L777 562L789 556L802 542L800 520L804 513L838 506L840 504L840 488L846 476L855 470L875 448L885 448L899 442L904 436L904 431L910 426L917 426L924 430L934 430L942 434L958 436L970 444L978 460L990 472L1000 488L1004 518L1010 535L1020 550L1018 563L1012 583L1007 588L997 588L994 592L992 600L988 611L974 630L964 640L958 653L953 658L946 660L923 658L919 662Z","12":"M561 382L556 380L556 369L552 364L556 336L556 318L554 316L543 318L540 322L534 318L519 320L515 316L506 316L503 314L501 316L496 312L482 318L472 318L464 316L460 311L460 307L462 304L469 306L476 302L478 299L478 293L480 290L490 292L512 288L521 294L528 287L530 283L502 266L500 259L508 253L506 246L503 244L494 246L486 234L482 234L480 229L470 222L468 201L463 196L456 196L444 182L450 168L458 156L456 144L452 137L452 129L454 119L463 110L471 106L483 90L496 90L514 84L519 80L521 82L535 80L539 82L551 100L572 90L584 88L596 90L604 84L615 84L618 90L621 90L624 92L628 92L632 95L636 102L636 109L641 118L665 94L700 84L745 94L779 118L796 159L796 190L816 225L812 230L812 244L818 252L818 262L816 265L812 276L808 284L806 296L804 302L797 308L791 302L768 304L761 310L752 310L749 312L734 308L708 326L670 328L665 330L650 344L640 356L621 354L614 360L609 370L593 370L584 374L567 378L561 382ZM608 189L634 188L649 178L654 173L675 144L681 148L695 144L702 146L710 140L708 133L704 128L698 128L695 122L691 122L659 156L620 186L575 176L570 163L566 165L572 170L568 174L585 186L600 190L608 189Z","13":"M188 768L184 768L182 765L182 755L178 748L167 760L159 764L151 764L144 760L135 760L111 768L102 756L89 756L88 754L90 752L94 752L98 746L93 742L83 742L74 726L76 711L79 706L83 706L88 702L88 697L80 689L80 678L78 676L71 676L68 673L69 670L75 670L78 667L75 664L68 664L62 668L60 674L52 674L46 678L37 676L32 667L32 657L39 648L50 648L58 654L64 650L64 641L66 636L80 622L76 614L78 610L85 612L87 614L97 616L110 616L112 615L116 604L106 592L98 592L93 596L88 593L86 577L88 572L94 566L98 564L105 564L114 575L112 581L132 598L140 588L142 581L149 574L154 571L160 557L172 543L177 528L180 538L191 536L201 546L213 546L216 549L216 562L217 564L228 564L232 558L230 552L235 548L240 548L242 551L245 562L248 562L252 558L252 562L240 576L232 582L221 584L218 589L219 592L227 592L232 596L237 596L243 598L248 598L252 591L250 580L252 578L258 583L262 600L266 604L270 604L274 606L283 600L289 600L292 598L296 598L300 602L298 604L298 608L290 615L288 627L290 635L290 651L300 661L302 680L299 684L295 684L280 701L282 711L278 719L265 726L236 728L234 722L222 712L220 715L220 721L218 729L210 734L207 742L203 742L200 745L200 753L202 765L199 768L188 768ZM234 611L238 608L231 602L226 606L232 612L234 611ZM148 623L156 609L154 606L148 617L144 622L148 623ZM122 644L128 632L136 625L135 624L129 626L124 633L120 641L122 644ZM162 653L164 647L164 636L160 629L152 624L150 626L160 635L160 647L158 651L162 653ZM136 663L136 662L132 660L123 648L122 653L132 662L136 663ZM154 672L152 663L160 655L159 654L142 663L143 666L147 664L150 666L152 671L154 672ZM282 687L284 680L280 672L275 668L274 669L274 685L276 688L282 687Z","14":"M125 978L121 978L116 973L110 962L119 960L155 934L160 929L160 924L152 918L148 922L142 924L138 928L123 928L102 905L102 890L97 884L87 886L84 888L84 904L81 908L57 918L50 922L41 922L36 918L27 918L18 907L14 897L12 879L18 867L25 862L64 850L70 854L72 860L80 874L84 872L92 872L98 864L96 832L102 821L112 811L112 803L123 792L149 790L154 786L169 778L179 766L184 768L199 768L202 765L204 760L207 762L212 764L236 768L248 768L252 762L252 758L257 754L267 754L273 762L281 764L286 770L286 773L282 779L288 790L296 796L296 809L298 812L298 831L305 836L317 836L320 838L331 838L343 840L346 843L346 849L344 852L327 850L324 847L324 844L323 842L320 844L321 848L311 850L297 850L290 846L284 852L282 860L268 872L268 880L270 882L270 888L272 892L274 902L268 909L268 930L261 930L238 932L234 929L234 920L229 914L218 916L216 918L218 926L217 928L200 928L194 930L125 978ZM338 846L340 844L338 842L332 842L329 840L328 841L331 846L338 846Z","15":"M319 1136L303 1130L294 1120L287 1106L273 1100L265 1104L248 1100L234 1110L227 1110L224 1108L213 1108L208 1105L206 1095L200 1088L180 1070L176 1064L176 1040L190 1006L192 978L196 955L200 948L207 944L218 944L222 940L220 934L220 928L218 925L216 918L218 916L229 914L234 920L234 929L238 932L265 930L279 930L294 934L306 948L327 958L346 936L353 934L362 923L355 920L343 918L334 926L327 930L307 928L301 926L296 930L290 930L286 924L286 921L276 912L276 895L284 878L294 868L306 864L311 866L328 866L338 870L348 881L350 900L361 906L367 906L372 897L372 871L376 862L382 853L376 845L374 837L377 834L381 836L388 834L395 838L418 840L432 852L437 860L443 858L454 850L475 852L490 866L492 873L490 894L494 901L494 912L506 914L514 923L506 936L506 941L510 946L510 952L506 958L508 965L506 972L499 982L493 984L482 982L466 986L448 980L432 978L430 983L440 1005L437 1010L429 1012L425 1014L420 1014L422 1009L416 988L413 986L409 986L400 996L394 1011L384 1019L384 1024L386 1028L384 1040L392 1042L384 1047L384 1055L386 1059L384 1080L380 1089L356 1112L352 1112L348 1114L343 1120L340 1120L328 1132L319 1136Z","16":"M470 1376L440 1370L434 1361L428 1356L428 1343L432 1330L440 1319L452 1307L452 1298L449 1292L426 1294L420 1290L402 1290L388 1286L353 1270L346 1270L343 1272L337 1270L330 1261L322 1254L320 1248L306 1236L300 1224L300 1217L292 1207L298 1198L300 1185L328 1146L334 1142L340 1142L350 1133L350 1128L344 1121L348 1114L357 1112L365 1120L378 1108L402 1100L404 1098L418 1098L422 1092L422 1082L425 1084L427 1082L438 1083L438 1094L436 1102L439 1106L450 1108L458 1104L475 1112L498 1135L510 1152L523 1152L528 1158L528 1166L520 1173L522 1186L525 1188L539 1190L548 1201L548 1211L542 1226L538 1230L527 1232L520 1237L518 1243L520 1247L524 1251L528 1258L526 1264L518 1273L518 1277L511 1282L499 1294L470 1294L468 1296L468 1307L476 1314L492 1322L498 1344L496 1368L470 1376Z","17":"M575 1172L566 1164L528 1119L524 1112L520 1110L514 1114L498 1106L493 1104L471 1080L462 1084L454 1080L442 1084L439 1088L436 1082L424 1082L410 1072L406 1060L402 1056L387 1060L384 1055L384 1047L399 1040L402 1036L404 1027L413 1018L420 1014L426 1014L429 1012L437 1010L440 1006L450 1008L459 998L475 1002L480 1004L488 1004L496 1000L500 996L504 986L512 979L514 975L525 966L541 962L544 966L555 966L561 964L575 962L608 970L612 975L618 988L623 994L632 996L638 1002L644 1014L642 1018L638 1023L638 1029L678 1076L678 1080L670 1088L663 1092L648 1110L650 1118L662 1132L655 1140L645 1146L635 1156L630 1156L616 1142L612 1142L599 1154L575 1172Z"},"adj":{"1":[2,3,4,5,6,10],"2":[1,3,5,7,8,13],"3":[1,2,4,8,9,12],"4":[1,3,9,10,11],"5":[1,2,6,13,14,15],"6":[1,5,10,15,17],"7":[2,8,13],"8":[2,3,7,12],"9":[3,4,11,12],"10":[1,4,6,11],"11":[4,9,10],"12":[3,8,9],"13":[2,5,7,14],"14":[5,13,15],"15":[5,6,14,16,17],"16":[15,17],"17":[6,15,16]},"cent":{"1":[48.6,40.6],"2":[39.5,36.6],"3":[54.6,30.3],"4":[60.8,43.4],"5":[36.2,58.2],"6":[57.9,61.0],"7":[13.6,39.3],"8":[40.2,24.1],"9":[86.3,19.6],"10":[75.2,51.2],"11":[89.1,34.5],"12":[61.6,16.2],"13":[17.8,50.0],"14":[17.8,61.7],"15":[33.3,73.5],"16":[47.4,87.4],"17":[54.6,78.0]}};
+var KNOWN={1:[2],10:[11],12:[13]};
 var S={open:{},isle:{}};
 try{var raw=localStorage.getItem("bh_carte2");if(raw)S=JSON.parse(raw)}catch(e){}
+S.open=S.open||{};S.isle=S.isle||{};S.acc=S.acc||{};S.boss=S.boss||{};
+function isOpen(n){return n===1||n===18||!!S.acc[n]}
+function setBoss(n){S.boss[n]=!S.boss[n];if(S.boss[n]){S.acc[n]=true;(KNOWN[n]||[]).forEach(function(m){S.acc[m]=true})}save()}
 function save(){try{localStorage.setItem("bh_carte2",JSON.stringify(S))}catch(e){}}
 function $(s){return document.querySelector(s)}
 function isl(n){return IS.filter(function(s){return s.n===n})[0]}
@@ -368,7 +393,7 @@ function opened(n){return chestsOf(n).filter(function(c){return S.open[c.id]}).l
 /* ---------- carte : zoom et déplacement ---------- */
 var W=1024,H=1400,view={x:0,y:0,z:1},minZ=.3,maxZ=4;
 var vp=$("#vp"),inner=$("#inner");
-function apply(){inner.style.transform="translate("+view.x+"px,"+view.y+"px) scale("+view.z+")";inner.style.setProperty("--inv",String(1/view.z))}
+function apply(){vp.classList.toggle("far",view.z<.52);inner.style.transform="translate("+view.x+"px,"+view.y+"px) scale("+view.z+")";inner.style.setProperty("--inv",String(1/view.z))}
 function clampV(){var r=vp.getBoundingClientRect(),m=60;
  view.x=Math.min(r.width-m,Math.max(m-W*view.z,view.x));
  view.y=Math.min(r.height-m,Math.max(m-H*view.z,view.y))}
@@ -402,10 +427,10 @@ $("#zo").addEventListener("pointerdown",function(e){e.stopPropagation()});
 /* ---------- repères sur la carte ---------- */
 function buildPins(){
  var h="";
+ h+='<svg class="isl" viewBox="0 0 1024 1400">'+Object.keys(GEO.paths).map(function(n){return '<path data-i="'+n+'" d="'+GEO.paths[n]+'"><title>Île '+n+" – "+isl(+n).nm+"</title></path>"}).join("")+"</svg>";
  IS.forEach(function(s){
-  if(s.n===18)return;var l=chestsOf(s.n);
-  var cx=l.reduce(function(a,c){return a+c.x},0)/l.length,cy=l.reduce(function(a,c){return a+c.y},0)/l.length;
-  h+='<button class="lab" data-i="'+s.n+'" style="left:'+cx+'%;top:'+cy+'%">'+s.n+" · "+s.nm+"</button>";
+  if(s.n===18)return;var q=GEO.cent[s.n];
+  h+='<button class="lab" data-i="'+s.n+'" style="left:'+q[0]+'%;top:'+q[1]+'%"></button>';
  });
  P.forEach(function(c){if(c.x==null)return;
   h+='<button class="pin" data-c="'+c.id+'" data-i="'+c.i+'" style="--c:'+isl(c.i).c+';left:'+c.x+'%;top:'+c.y+'%" aria-label="Coffre '+c.id+'"><svg viewBox="0 0 24 22"><path d="M2 9a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6z" fill="#fff"/><rect x="2" y="10" width="20" height="10" rx="2" fill="#fff" opacity=".85"/><rect x="10" y="8" width="4" height="6" rx="1" fill="#e0a21c"/></svg><span class="n">'+c.id+"</span></button>"});
@@ -413,11 +438,14 @@ function buildPins(){
 var hideOpen=false;
 function refreshPins(){
  document.querySelectorAll(".pin").forEach(function(p){var id=+p.dataset.c,o=!!S.open[id];
-  p.classList.toggle("ok",o);p.classList.toggle("hid",hideOpen&&o);p.classList.toggle("sel",cur&&cur.c===id);p.querySelector(".n").textContent=o?"✓":id});
+  p.classList.toggle("lk",!isOpen(+p.dataset.i));p.classList.toggle("ok",o);p.classList.toggle("hid",hideOpen&&o);p.classList.toggle("sel",cur&&cur.c===id);p.querySelector(".n").textContent=o?"✓":id});
  var n=Object.keys(S.open).filter(function(k){return S.open[k]}).length;
- $("#prog").textContent=n+" / 57 coffres ouverts"}
+ var no=0,nb=0;for(var i=1;i<=17;i++){if(isOpen(i))no++;if(S.boss[i])nb++}
+ document.querySelectorAll(".isl path").forEach(function(e){var i=+e.dataset.i;e.classList.toggle("lock",!isOpen(i));e.classList.toggle("sel",!!cur&&cur.n===i)});
+ document.querySelectorAll(".lab").forEach(function(e){var i=+e.dataset.i;e.classList.toggle("boss",!!S.boss[i]);e.innerHTML=(S.boss[i]?"👑 ":isOpen(i)?"":"🔒 ")+i+'<span class="t"> · '+isl(i).nm+"</span>"});
+ $("#prog").textContent="🔓 "+no+"/17 îles · 👑 "+nb+" boss · 🎁 "+n+"/57"}
 vp.addEventListener("click",function(e){if(moved>6)return;
- var t=e.target.closest(".pin,.lab");if(!t)return;
+ var t=e.target.closest(".pin,.lab,.isl path");if(!t)return;
  if(t.classList.contains("pin")){var c=+t.dataset.c;show(+t.dataset.i,"c",c);var q=P.filter(function(x){return x.id===c})[0];focusOn(q.x,q.y)}
  else{show(+t.dataset.i,"c",null)}});
 $("#b-lab").onclick=function(){this.classList.toggle("on");vp.classList.toggle("nolab",!this.classList.contains("on"))};
@@ -435,7 +463,11 @@ function draw(){
  var p=$("#panel");
  if(!cur){p.classList.remove("on");p.innerHTML='<p class="mut" style="margin:0"><b>Touche un coffre ou le nom d\'une île</b> sur la carte. Tu verras le chemin d\'accès, le butin de l\'île et quoi équiper. Pince ou molette pour zoomer, glisse pour déplacer.</p>';refreshPins();return}
  var s=isl(cur.n);p.classList.add("on");p.style.setProperty("--c",s.c);
- var h='<div class="ph"><div><h2 style="font-size:18px;margin:0">'+(s.n===18?"Tour des Boss":"Île "+s.n+" – "+s.nm)+'</h2><div class="mut">'+opened(s.n)+"/"+chestsOf(s.n).length+" coffres ouverts</div></div>"+'<button class="x" id="cl" aria-label="Fermer">✕</button></div>';
+ var h='<div class="ph"><div><h2 style="font-size:18px;margin:0">'+(s.n===18?"Tour des Boss":"Île "+s.n+" – "+s.nm)+'</h2><div class="mut">'+(s.en?"Dans le jeu : "+s.en+" · ":"")+opened(s.n)+"/"+chestsOf(s.n).length+" coffres ouverts</div></div>"+'<button class="x" id="cl" aria-label="Fermer">✕</button></div>';
+ if(s.n!==18){
+  var op=isOpen(s.n),bo=!!S.boss[s.n];
+  h+='<div class="gate"><button data-acc="'+s.n+'" class="'+(op?"on":"")+'"'+(s.n===1?" disabled":"")+">"+(op?"🔓 Île ouverte":"🔒 Barrière fermée : toucher pour ouvrir")+'</button><button data-boss="'+s.n+'" class="king'+(bo?" on":"")+'">'+(bo?"👑 Boss vaincu":"⚔️ Valider le boss")+"</button></div>";
+  if(bo)h+='<div class="opens"><b>Quelles îles ce boss a-t-il ouvertes ?</b><br>'+GEO.adj[s.n].filter(function(m){return m!==1}).map(function(m){return '<button class="chip'+(S.acc[m]?" ok":"")+'" data-acc="'+m+'">'+(S.acc[m]?"🔓 ":"🔒 ")+m+" · "+isl(m).nm+"</button>"}).join(" ")+"</div>"}
  h+='<p class="mut" style="margin:6px 0 0">'+s.note+(s.tg?" "+s.tg:"")+"</p>";
  h+='<div class="sub"><button data-t="c" class="'+(cur.tab==="c"?"on":"")+'">Coffres</button><button data-t="l" class="'+(cur.tab==="l"?"on":"")+'">Butin</button><button data-t="b" class="'+(cur.tab==="b"?"on":"")+'">Quoi équiper</button></div>';
  if(cur.tab==="c"){
@@ -477,6 +509,11 @@ document.addEventListener("click",function(e){
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+t.dataset.v)});
   if(t.dataset.v==="map")setTimeout(function(){fit()},30);return}
  if(t.id==="info"){showInfo();return}
+ if(t.id==="b-gate"){showGates();return}
+ if(t.dataset.acc||t.dataset.boss){
+  if(t.dataset.acc){var m=+t.dataset.acc;if(m!==1){S.acc[m]=!S.acc[m];save()}}else setBoss(+t.dataset.boss);
+  if($("#mbox").contains(t))showGates();
+  if(cur)draw();else refreshPins();return}
  if(t.id==="mclose"){$("#modal").style.display="none";return}
  if(t.id==="cl"){cur=null;draw();return}
  if(t.dataset.t&&$("#panel").contains(t)){cur.tab=t.dataset.t;draw();return}
@@ -490,7 +527,12 @@ document.addEventListener("change",function(e){
   S.isle[cur.n]=v;save();draw()}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("#modal").style.display="none"}});
 $("#modal").addEventListener("click",function(e){if(e.target.id==="modal")this.style.display="none"});
+ function showGates(){
+ var h='<div class="ph"><h2 style="font-size:18px;margin:0">Mes barrières et boss</h2><button class="x" id="mclose">✕</button></div><div class="bl">';
+ for(var i=1;i<=17;i++)h+="<span><b>"+i+"</b> · "+isl(i).nm+'</span><button data-acc="'+i+'" class="'+(isOpen(i)?"on":"")+'">'+(isOpen(i)?"🔓":"🔒")+'</button><button data-boss="'+i+'" class="'+(S.boss[i]?"on":"")+'">👑 Boss</button>';
+ $("#mbox").innerHTML=h+"</div>";$("#mbox").classList.add("wide");$("#modal").style.display="flex"}
 function showInfo(){
+ $("#mbox").classList.remove("wide");
  $("#mbox").innerHTML='<div class="ph"><h2 style="font-size:18px;margin:0">À savoir</h2><button class="x" id="mclose">✕</button></div><ul><li>La carte et les positions des 54 coffres des îles viennent de butcherhero.net. Les 3 coffres de la Tour des Boss ne sont pas sur la carte du monde.</li><li>Les descriptions du trajet viennent de butcher-hero.com, traduites, et rapprochées de chaque coffre par sa récompense. Les numéros varient selon les sites : fie-toi à l\'île et à l\'emplacement.</li><li>Il n\'y a pas de flèche d\'entrée tracée sur la carte : aucun site ne publie ces points. Le schéma ➜ est un repère, pas à l\'échelle.</li><li>Butin par île : butcherheroatlas.com (jeu 2.1.3).</li><li>Types de dégâts et faiblesses : bestiaire de butcherhero.net (règles de famille, non vérifiées en jeu). Là où rien n\'est publié, c\'est écrit.</li><li>Vidéo des 57 coffres : S3M4RiL sur YouTube, liée par repères horaires depuis butcherhero.net. Aucun autre lien vidéo sur les deux sites.</li><li>Les zones VIP des îles 3 et 6 ne sont pas placées sur la carte (positions inconnues).</li><li>Ta progression reste sur cet appareil.</li></ul>';
  $("#modal").style.display="flex"}
 
