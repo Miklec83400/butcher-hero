@@ -14,3 +14,5 @@ Dragon : Noto Emoji (c) Google, licence Apache 2.0, via @iconify-json/noto (modi
 Icones : game-icons.net, CC BY 3.0.
 
 Images des iles (dossier isl) : carte du site retravaillee (nettete, relief).
+
+Icônes illustrées (menu, dragons, quêtes, bandeaux, repères) : fournies par le propriétaire du site, 12/2026.
